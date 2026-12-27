@@ -110,6 +110,33 @@ Testing Library for interactions through visible controls and accessible names.
    failures would indicate an API contract change, a broken interaction
    or an inaccessible control.
 
+## End-to-end testing · Playwright and TypeScript
+
+**Project decision.** Use Playwright with TypeScript, fixtures, the Page
+Object Model and Given/When/Then scenarios. Keep the suite under `e2e/`.
+
+- [ ] Use fixtures to create isolated test data and clean up after failures.
+- [ ] Model host and player interactions with page objects. Keep the expected
+  business outcomes visible in the test.
+- [ ] Diagnose intermittent failures with traces and repeat runs in parallel.
+
+### Exercise: show a new player on the host's screen
+
+1. **Concept.** Compare completing an automated browser task with verifying
+   its observable effect in a second session.
+2. **Motivation.** A successful join response alone cannot tell us whether
+   the host received the live update.
+3. **Implementation.** Give the host and player separate browser contexts.
+   Use a fresh room per test and read its generated code from the host page.
+4. **Tests.**
+   - **Given** the host has opened an empty room and is viewing its roster.
+   - **When** the player enters a name and joins with the displayed code.
+   - **Then** verify the player entered the room and the host sees the name
+     exactly once without refreshing. Use retrying assertions instead of fixed delays.
+5. **Review.** Run two copies concurrently with the same player name in
+   different rooms. Check for data leakage and inspect a trace to distinguish
+   a failed join from a missing live update.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
