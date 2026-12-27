@@ -351,6 +351,22 @@ Clients reconnect automatically and restore their authorized snapshots.
 Plan for up to 30 players per room plus a host. This estimate does not impose
 an admission limit or establish the capacity of the server.
 
+### Performance testing · Grafana k6 and TypeScript
+
+**MVP decision.** Keep HTTP and WebSocket scenarios under `performance/`.
+Start locally against an isolated application and database. Run a load test
+before releasing the MVP. Add small smoke tests to GitHub Actions gradually
+and run stress tests on demand.
+
+- [ ] Start with one virtual user. Check an HTTP response and explain how
+  a failed assertion differs from a slow request.
+- [ ] Compare median, p95 and p99 latency, throughput and error rate. Record
+  the environment, workload and duration so another run is comparable.
+- [ ] Create separate host and player sessions. Connect each via WebSocket
+  before sending game commands over HTTP. Verify delivery by audience.
+- [ ] Establish a repeatable baseline before choosing pass/fail thresholds.
+  Change one variable, repeat the run and explain any trade-offs.
+
 ### Exercise: load and recovery with k6
 
 1. **Concept.** Distinguish players, sessions, WebSocket connections and
@@ -358,8 +374,9 @@ an admission limit or establish the capacity of the server.
 2. **Motivation.** Explain why the game must survive loss of in-memory events
    when a single backend instance restarts.
 3. **Implementation.** Use an isolated test environment. Start with one host
-   and 30 players, each using one tab. Simulate draws, manual marks and
-   competing claims. Repeat with additional tabs and then multiple rooms.
+   and 30 players, each with one WebSocket connection. Simulate draws,
+   manual marks and competing claims. Model three tabs by opening three
+   connections per session (93 total). Test multiple rooms separately.
 4. **Tests.** Restart Ktor during a pending claim. Verify automatic recovery
    of marks, claim order and the draw lock. Check that private data stays
    within its intended audience. Record p95 request latency, event delivery
