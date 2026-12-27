@@ -342,6 +342,27 @@ penalty. Resume draws only if the queue is empty and the game is still active.
 5. **Review.** Race a draw against the first claim. Verify that the server
    either commits the draw before accepting the claim or rejects the draw.
 
+## Hybrid persistence · PostgreSQL and Ktor
+
+**MVP decision.** PostgreSQL is authoritative for rooms, participants,
+sessions, game settings and state, cards, manual marks, draws, ordered claims,
+validation results, winners, stream sequences and idempotency records.
+Keep live sockets, heartbeats, online presence, event distribution and local
+rate-limit counters in memory. Rebuild presence from authenticated connections.
+
+### Exercise: restart after a committed draw
+
+1. **Concept.** Distinguish a committed business operation from delivery of
+   its WebSocket notification.
+2. **Motivation.** A host may retry a draw if Ktor stops after the database
+   commit but before the response or event reaches the browser.
+3. **Implementation.** Keep the same test database, restart Ktor at that
+   boundary, reconnect and retry the request with the same idempotency key.
+4. **Tests.** Verify a single draw, the original result and no second sequence
+   increment. Recover the draw in the host snapshot only. Check that offline
+   players retain their cards and marks without appearing online.
+5. **Review.** Explain why an in-memory event alone cannot restore the game.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through
