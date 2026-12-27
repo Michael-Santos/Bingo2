@@ -69,3 +69,29 @@ for production. Fail startup if required backend settings are missing.
    Check that application and workflow logs contain neither value.
 5. **Review.** Document how to refresh pooled connections, verify recovery
    and handle a failed rotation without exposing credentials.
+
+## Real-time events · Ktor and Angular
+
+- [ ] Model event streams by room and authorized audience.
+- [ ] Track event ordering independently within each stream.
+- [ ] Detect duplicate deliveries using `eventId`.
+- [ ] Test idempotency by applying the same update twice.
+
+**Project decision.** Include `stream` in each WebSocket envelope. Use `ROOM`
+for shared events, `HOST` for host-only events and `PLAYER` for events private
+to one player. Within a room, each player has a separate personal sequence.
+Each tab tracks its own progress. The backend remains authoritative.
+
+### Exercise: a missed draw during reconnection
+
+1. **Concept.** Explain how `eventId` identifies an event and `sequence`
+   identifies its position in a specific stream.
+2. **Motivation.** Show why another player's private card update must not
+   create a gap in the shared sequence.
+3. **Implementation.** Start at `ROOM=15` and `PLAYER=2`. Deliver `PLAYER=3`
+   twice with the same ID, then deliver `ROOM=17` before `ROOM=16`.
+4. **Tests.** Verify one card update, a personal cursor of 3 and a shared
+   cursor of 15 until the gap is resolved. Trigger one synchronization request
+   and verify that both tabs eventually match the server's authorized state.
+5. **Review.** Compare restoring a snapshot with replaying missed events.
+   Explain how to recover a pending bingo claim without duplicating alerts.
