@@ -137,6 +137,39 @@ Object Model and Given/When/Then scenarios. Keep the suite under `e2e/`.
    different rooms. Check for data leakage and inspect a trace to distinguish
    a failed join from a missing live update.
 
+## Code coverage · Progressive and risk-based targets
+
+**Project decision.** Evaluate line coverage at two levels. The current phase
+sets a minimum for each application as a whole. Evaluate each implemented
+area separately against its own target. Track branch coverage from the start.
+
+| Phase | Backend (Kover) | Frontend (Vitest Coverage) |
+| --- | ---: | ---: |
+| Initial development | 70% | 60% |
+| MVP | 80% | 75% |
+| Post-MVP | 85% | 80% |
+
+| Area | Line coverage target |
+| --- | ---: |
+| Bingo validation, number drawing, card generation (each) | 95% |
+| Authentication and authorization, concurrency control (each) | 90% |
+| Backend services, Angular state (each) | 85% |
+| Repositories | 80% |
+| Angular components | 75% |
+
+### Exercise: review a coverage report for a pull request
+
+1. **Concept.** Distinguish executed lines from tested outcomes and branches.
+2. **Motivation.** At MVP, 83% backend coverage meets the application target.
+   Bingo validation at 92% still misses its own 95% target.
+3. **Implementation.** Inspect the uncovered paths. Add a regression test for
+   a claim that relies on an undrawn number. Assert the verdict and verify
+   that the game remains active.
+4. **Tests.** Rerun the suite and compare both reports. Check that the new
+   test fails if the validator incorrectly counts the undrawn number.
+5. **Review.** Inspect the assertions and branch report alongside the line
+   percentages. Document any exclusions and publish reports in GitHub Actions.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
