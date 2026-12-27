@@ -1,5 +1,30 @@
 # Bingo2 learning plan
 
+## Practicing test-driven development (TDD)
+
+Practice during feature implementation. Start with one observable behavior
+from the ticket's acceptance criteria. For critical business rules, write the
+test first. Keep automated coverage for business behavior even when the order
+of implementation and testing is flexible.
+
+- [ ] **Red.** Run the new test before implementing the behavior. Explain
+  why it fails. A broken build or missing dependency does not demonstrate
+  that the rule is missing.
+- [ ] **Green.** Make the smallest change that satisfies the example.
+  Rerun the test and check that related tests still pass.
+- [ ] **Refactor.** Improve names or remove duplication where useful.
+  Rerun the tests without changing the expected behavior.
+
+### Example for the bingo claim ticket
+
+Start with an active game where a host can draw. Add one pending claim,
+attempt a draw and verify that the request is rejected and the draw history
+stays unchanged. In separate cycles, cover two queued claims and the release
+of the draw lock after the last invalid claim is confirmed.
+
+During review, compare the failing and passing results and explain which
+regression each example would catch.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
