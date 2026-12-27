@@ -55,6 +55,35 @@ when a test needs a mock, and Given/When/Then to organize each scenario.
    Identify which checks protect behavior and which depend on implementation
    details. Run the exercise during the feature's Red/Green/Refactor cycle.
 
+## Backend integration testing · Ktor and PostgreSQL
+
+**Project decision.** Use Docker Compose for local development and Supabase
+for the deployed database. Run JUnit 6 integration tests with Ktor Test Host
+and one temporary PostgreSQL container per suite managed by Testcontainers.
+Share the container across scenarios while isolating their data.
+
+- [ ] Supply the container's JDBC connection settings to Flyway and Ktor.
+- [ ] Apply migrations before exercising HTTP routes and WebSocket events.
+- [ ] Run the suite locally and in GitHub Actions without Supabase credentials.
+- [ ] Test concurrent transactions and verify isolation between scenarios.
+
+### Exercise: reuse a room code across independent scenarios
+
+1. **Concept.** Distinguish the lifetime of the container from the lifetime
+   of the data created by each test.
+2. **Motivation.** A room created by one test could cause an unexpected
+   uniqueness violation in another test that uses the same room code.
+3. **Implementation.** Give each scenario an isolated schema in the test
+   container. Configure Flyway and every application connection to use that
+   schema. Close the application and its pool before removing the schema.
+4. **Tests.** Seed room `ABCD-123` in both scenarios. Join as the same player
+   through HTTP in each. Verify that a duplicate name is rejected within
+   one room and that the other scenario receives no WebSocket events from it.
+   Run the scenarios separately, in reverse order and concurrently.
+5. **Review.** Compare schema isolation with resetting tables between serial
+   tests. Explain why rolling back a test transaction alone cannot undo
+   writes committed on a separate application connection.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
