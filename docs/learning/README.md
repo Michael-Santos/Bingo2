@@ -132,3 +132,24 @@ in the context of a bingo claim.
    repeated confirmations do not publish the result twice.
 5. **Review.** Explain how the host resumes after a disconnect between
    validation and confirmation without losing or changing the verdict.
+
+### Exercise: competing bingo claims
+
+**MVP rule.** The first valid claim in server-assigned order wins. While
+any claim awaits review or confirmation, block new draws for that game and
+freeze only the cards of players with unresolved claims. After confirmation
+of an invalid result, unlock that card and allow another attempt without
+penalty. Resume draws only if the queue is empty and the game is still active.
+
+1. **Concept.** Use a FIFO queue per game. Distinguish the game-wide draw
+   lock from each claimant's card lock.
+2. **Motivation.** Explain why a later draw or edit must never change the
+   evidence used to evaluate an earlier claim.
+3. **Implementation.** Submit two claims almost simultaneously. Have the
+   host review them in server order, even if notifications arrive out of order.
+4. **Tests.** Confirm the first claim as invalid. Verify that the first player
+   can edit and rejoin at the tail while the second card and draws stay locked.
+   Confirm the second claim as valid, end the game and cancel the retry.
+   Repeat with all claims invalid and verify that draws become available.
+5. **Review.** Race a draw against the first claim. Verify that the server
+   either commits the draw before accepting the claim or rejects the draw.
