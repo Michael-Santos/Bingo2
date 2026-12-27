@@ -110,9 +110,25 @@ in the context of a bingo claim.
    twice with the same ID, then deliver `PLAYER=5` before `PLAYER=4`.
 4. **Tests.** Apply the duplicate only once and trigger one synchronization
    on the gap. Restore both tabs to the same marks, including 42, without
-   exposing draw history. Reject a claim whose only winning line needs 42
-   while it remains undrawn. Verify that the player can unmark it.
+   exposing draw history. Verify that the player can unmark 42.
 5. **Review.** Return a snapshot through `PLAYER=5` while updates 5 and 6
    are buffered. Verify that only update 6 is applied. Reconnect after three
    draws and verify that only the host recovers them, with no automatic marks
    on the player's card.
+
+### Exercise: host-initiated bingo validation
+
+1. **Concept.** Separate submitting a claim, requesting validation and
+   confirming the result for publication.
+2. **Motivation.** Let the host lead the shared-screen reveal while the
+   backend alone determines whether the winning pattern is complete.
+3. **Implementation.** Persist the pending claim and notify the host with
+   `BINGO_CLAIMED`. Wait for the host's REST request before checking the
+   card, marks, draws and winning rule. Show the result to the host. The
+   confirmation request identifies the claim and cannot override the verdict.
+4. **Tests.** Reconnect the host before review and recover the pending claim
+   from the snapshot. Check both a complete line and a line missing an
+   undrawn 42. Verify that a player cannot initiate the check and that
+   repeated confirmations do not publish the result twice.
+5. **Review.** Explain how the host resumes after a disconnect between
+   validation and confirmation without losing or changing the verdict.
