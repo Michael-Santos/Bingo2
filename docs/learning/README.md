@@ -25,6 +25,36 @@ of the draw lock after the last invalid claim is confirmed.
 During review, compare the failing and passing results and explain which
 regression each example would catch.
 
+## Backend unit testing · Kotlin
+
+**Project decision.** Use JUnit 6 (Jupiter) for backend unit tests, MockK
+when a test needs a mock, and Given/When/Then to organize each scenario.
+
+- [ ] Map JUnit 4 setup, exception checks and runners to Jupiter lifecycle
+  methods, assertions and extensions.
+- [ ] Compare Mockito stubbing and verification with MockK.
+- [ ] Write parameterized tests for game rules.
+- [ ] Test suspending functions with `runTest`, `coEvery` and `coVerify`.
+- [ ] Distinguish stubs, mocks, spies and fakes. Explain when real objects
+  provide a simpler test.
+
+### Exercise: prevent a draw while a claim is pending
+
+1. **Concept.** Separate the game rule from the service that persists a draw
+   and publishes its event.
+2. **Motivation.** A rejected draw must leave the draw history unchanged
+   and must never reach the host as a new number.
+3. **Implementation.** Start with a real game object and no mocks.
+   - **Given** an active game with one pending claim and a known draw history.
+   - **When** the host attempts to draw another number.
+   - **Then** the game rejects the draw and preserves the original history.
+4. **Tests.** Parameterize the rule for zero, one and two pending claims.
+   In a separate service test, stub the repository lookup and verify that
+   a rejected draw neither saves a new number nor publishes `NUMBER_DRAWN`.
+5. **Review.** Compare the mock-based service test with an in-memory fake.
+   Identify which checks protect behavior and which depend on implementation
+   details. Run the exercise during the feature's Red/Green/Refactor cycle.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
