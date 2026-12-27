@@ -170,6 +170,24 @@ area separately against its own target. Track branch coverage from the start.
 5. **Review.** Inspect the assertions and branch report alongside the line
    percentages. Document any exclusions and publish reports in GitHub Actions.
 
+## Static analysis and formatting
+
+**Current scope.** Run the same checks locally and in GitHub Actions.
+Defer SonarQube. Revisit it only if the team needs centralized reporting.
+
+### Exercise: review a pull request across the monorepo
+
+1. **Concept.** Distinguish formatting changes from findings that require
+   a decision about code behavior or readability.
+2. **Motivation.** Identify an overly complex bingo validation method and
+   an inconsistent Angular template layout in a practice branch.
+3. **Implementation.** Use Detekt and ktlint for Kotlin, ESLint with Angular
+   ESLint and Prettier for the frontend, and EditorConfig across editors.
+4. **Tests.** Run checks locally, apply formatting, then review remaining
+   findings. Rerun the validation tests after refactoring the Kotlin method.
+5. **Review.** Compare local results with GitHub Actions. Keep CI checks
+   read-only so contributors can review and commit fixes themselves.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
