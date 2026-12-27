@@ -87,6 +87,18 @@ any number on their own card during play, even before it is drawn. The server
 checks the draw history when evaluating a bingo claim. Only marked numbers
 that have been drawn count toward the configured winning pattern.
 
+**MVP recovery.** Request a role-specific snapshot over REST after a page
+reload, a reconnection or a sequence gap. Subscribe first and buffer incoming
+events while fetching the snapshot. Restore state and its matching sequence
+numbers together. For each stream, discard buffered events already covered by
+the snapshot and apply newer ones in order. Resynchronize if a gap remains.
+
+Both roles receive game status, winning rules and participants. Hosts also
+receive draw history, the last draw and pending claims. Players receive their
+own card, manual marks and claim status. Never include draw history or the
+host sequence in a player response. A host may inspect a player's card only
+in the context of a bingo claim.
+
 ### Exercise: recovering a missed card update
 
 1. **Concept.** Explain how `eventId` identifies an event and `sequence`
@@ -100,6 +112,7 @@ that have been drawn count toward the configured winning pattern.
    on the gap. Restore both tabs to the same marks, including 42, without
    exposing draw history. Reject a claim whose only winning line needs 42
    while it remains undrawn. Verify that the player can unmark it.
-5. **Review.** Compare snapshot and replay recovery. Explain why the host
-   needs the draw history and pending claims while a player needs their own
-   card, marks and claim status.
+5. **Review.** Return a snapshot through `PLAYER=5` while updates 5 and 6
+   are buffered. Verify that only update 6 is applied. Reconnect after three
+   draws and verify that only the host recovers them, with no automatic marks
+   on the player's card.
