@@ -84,6 +84,32 @@ Share the container across scenarios while isolating their data.
    tests. Explain why rolling back a test transaction alone cannot undo
    writes committed on a separate application connection.
 
+## Frontend testing · Angular
+
+**Project decision.** Use Vitest, Angular TestBed and Angular Testing Library
+from the first frontend feature. Organize scenarios with Given/When/Then.
+Use TestBed directly for dependency injection and HTTP tests. Use Angular
+Testing Library for interactions through visible controls and accessible names.
+
+### Exercise: prevent duplicate bingo claims
+
+1. **Concept.** Separate the API client's HTTP contract from the player's
+   experience while waiting for the host to check a claim.
+2. **Motivation.** A second click must not submit another pending claim.
+   Changing a CSS class should leave this behavior and its test intact.
+3. **Implementation.**
+   - With TestBed and HttpTestingController, verify the request method and
+     game identifier, simulate acceptance and check for unexpected requests.
+   - With Angular Testing Library, render the card, find the Bingo button
+     by role and accessible name, and interact with it as a player would.
+4. **Tests.** Given an active game, when the player submits a claim, then
+   show a pending message and disable the button. Verify a second click
+   submits no additional claim. After the host confirms an invalid result,
+   verify the player can correct the marks and try again.
+5. **Review.** Rename a styling class and rerun the tests. Explain which
+   failures would indicate an API contract change, a broken interaction
+   or an inaccessible control.
+
 ## API error handling · Ktor and Angular
 
 - [ ] Study [RFC 9457: Problem Details for HTTP APIs](https://www.rfc-editor.org/rfc/rfc9457.html)
