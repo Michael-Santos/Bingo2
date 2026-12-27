@@ -153,3 +153,29 @@ penalty. Resume draws only if the queue is empty and the game is still active.
    Repeat with all claims invalid and verify that draws become available.
 5. **Review.** Race a draw against the first claim. Verify that the server
    either commits the draw before accepting the claim or rejects the draw.
+
+## Scalability · Ktor and PostgreSQL
+
+**MVP decision.** Run one Ktor instance and publish committed events through
+a `GameEventPublisher` backed by `SharedFlow`. Use PostgreSQL transactions to
+coordinate concurrent changes and persist the state needed for recovery.
+Clients reconnect automatically and restore their authorized snapshots.
+Plan for up to 30 players per room plus a host. This estimate does not impose
+an admission limit or establish the capacity of the server.
+
+### Exercise: load and recovery with k6
+
+1. **Concept.** Distinguish players, sessions, WebSocket connections and
+   database connections. Compare vertical and horizontal scaling.
+2. **Motivation.** Explain why the game must survive loss of in-memory events
+   when a single backend instance restarts.
+3. **Implementation.** Use an isolated test environment. Start with one host
+   and 30 players, each using one tab. Simulate draws, manual marks and
+   competing claims. Repeat with additional tabs and then multiple rooms.
+4. **Tests.** Restart Ktor during a pending claim. Verify automatic recovery
+   of marks, claim order and the draw lock. Check that private data stays
+   within its intended audience. Record p95 request latency, event delivery
+   delay, errors, reconnect time and database pool usage.
+5. **Review.** Identify the first measured bottleneck. Discuss when a load
+   balancer and a distributed publisher such as Redis Pub/Sub would help,
+   and which consistency guarantees must remain in PostgreSQL.
