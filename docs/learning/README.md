@@ -82,16 +82,24 @@ for shared events, `HOST` for host-only events and `PLAYER` for events private
 to one player. Within a room, each player has a separate personal sequence.
 Each tab tracks its own progress. The backend remains authoritative.
 
-### Exercise: a missed draw during reconnection
+**Free marking.** Players follow the host's screen. They can mark or unmark
+any number on their own card during play, even before it is drawn. The server
+checks the draw history when evaluating a bingo claim. Only marked numbers
+that have been drawn count toward the configured winning pattern.
+
+### Exercise: recovering a missed card update
 
 1. **Concept.** Explain how `eventId` identifies an event and `sequence`
    identifies its position in a specific stream.
-2. **Motivation.** Show why another player's private card update must not
-   create a gap in the shared sequence.
-3. **Implementation.** Start at `ROOM=15` and `PLAYER=2`. Deliver `PLAYER=3`
-   twice with the same ID, then deliver `ROOM=17` before `ROOM=16`.
-4. **Tests.** Verify one card update, a personal cursor of 3 and a shared
-   cursor of 15 until the gap is resolved. Trigger one synchronization request
-   and verify that both tabs eventually match the server's authorized state.
-5. **Review.** Compare restoring a snapshot with replaying missed events.
-   Explain how to recover a pending bingo claim without duplicating alerts.
+2. **Motivation.** Send `NUMBER_DRAWN` on `HOST` only. Verify that a draw
+   leaves both the shared and personal sequence counters unchanged.
+3. **Implementation.** Open the same card in two tabs. Mark an undrawn 42
+   in the first tab. In the second, deliver `CARD_UPDATED` at `PLAYER=3`
+   twice with the same ID, then deliver `PLAYER=5` before `PLAYER=4`.
+4. **Tests.** Apply the duplicate only once and trigger one synchronization
+   on the gap. Restore both tabs to the same marks, including 42, without
+   exposing draw history. Reject a claim whose only winning line needs 42
+   while it remains undrawn. Verify that the player can unmark it.
+5. **Review.** Compare snapshot and replay recovery. Explain why the host
+   needs the draw history and pending claims while a player needs their own
+   card, marks and claim status.
