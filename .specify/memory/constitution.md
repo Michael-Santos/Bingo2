@@ -64,7 +64,7 @@ while claims await review or confirmation. A timestamp alone MUST NOT decide ord
 - Completing a game MUST NOT invalidate participants' sessions in an open room.
   Cleanup MUST preserve the state needed to start another game in that room.
 - The system MUST delete obsolete game data after the retention period.
-  It MUST NOT build a permanent match archive, player rankings or a complete
+  It MUST NOT build a permanent game archive, player rankings or a complete
   log of individual actions for the MVP.
 
 #### Retention and cleanup
@@ -181,6 +181,31 @@ Apply Clean Code and SOLID to keep behavior easy to understand, test and change.
 - Reject invalid inputs and configuration early. Use guard clauses when
   they reduce nesting and make the main path easier to follow.
 
+#### Naming conventions
+
+Code, contracts and documentation MUST use the same terms from the
+[domain glossary](../../docs/domain/glossary.md). Use `Game` consistently
+across layers so a single concept remains easy to trace.
+
+- Kotlin and TypeScript MUST use PascalCase for classes and interfaces and
+  camelCase for methods, variables and properties. Omit the `I` interface prefix
+  and generic `Impl` suffix. Name implementations by their distinguishing detail,
+  such as `RoomRepository` and `PostgresRoomRepository`.
+- Kotlin MUST use lowercase packages, PascalCase class filenames,
+  SCREAMING_SNAKE_CASE constants and enum entries, and descriptive English
+  test names in backticks.
+- TypeScript MUST use PascalCase for type aliases and SCREAMING_SNAKE_CASE
+  for global constants. Append `$` to Observable names and omit it for Signals.
+- Angular MUST use kebab-case feature directories and filenames. Keep related
+  files together with a shared basename, such as `player-card.ts`,
+  `player-card.html` and `player-card.scss`. Component selectors MUST use
+  the `app-` prefix and kebab-case, such as `app-player-card`.
+- REST resource names MUST be plural and kebab-case, such as `bingo-claims`.
+  Use camelCase for query parameters and JSON fields across REST and WebSocket.
+  Request and response DTO names MUST end in `Request` and `Response` respectively.
+  Optional business error codes MUST use SCREAMING_SNAKE_CASE when present.
+  WebSocket event names MUST follow principle IV, as in `BINGO_CLAIM_SUBMITTED`.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -219,4 +244,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.8.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.9.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
