@@ -25,6 +25,31 @@ of the draw lock after the last invalid claim is confirmed.
 During review, compare the failing and passing results and explain which
 regression each example would catch.
 
+## Characterization tests before refactoring
+
+A characterization test captures what existing code does for a given input.
+It gives reviewers a baseline for detecting accidental behavior changes.
+The observed behavior can include a bug.
+
+### Exercise: extract the draw interval rule
+
+1. **Concept.** Once the draw service exists, identify which timing cases its
+   tests already cover. Reuse those tests and fill any gaps before extraction.
+2. **Setup.** Use an active game with no pending claims, a two-second interval
+   and a last accepted draw at time T. Control the injected clock. Use a fresh
+   game fixture for each scenario and a new command key for each attempt.
+3. **Observe.** Try a draw at T + 1,999 ms, T + 2,000 ms and T + 2,001 ms.
+   Record the actual result and change in draw count for each case. In another
+   scenario, try at 1,999 ms and again at 2,000 ms on the same game to learn
+   whether an early attempt moves the deadline.
+4. **Refactor.** Turn the observations into assertions against the service.
+   Confirm they pass on the original code. Extract the timing rule and rerun
+   the same tests without changing the assertions.
+5. **Review.** Compare the observations with the requirement that a draw is
+   eligible exactly at the deadline. If they disagree, open an issue. In the
+   fix, change the test to the required behavior, watch it fail, then correct
+   the implementation and rerun the suite.
+
 ## Backend unit testing · Kotlin
 
 **Project decision.** Use JUnit 6 (Jupiter) for backend unit tests, MockK

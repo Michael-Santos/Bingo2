@@ -318,6 +318,20 @@ implementation choices in their GitHub issues and pull requests.
   CI checks and receive manual maintainer approval before merge. Keep automatic
   merging disabled for dependency updates.
 
+#### Refactoring and technical debt
+
+- Small refactorings directly related to a ticket may share its pull request.
+  Structural refactorings MUST have their own GitHub issue. Keep substantial
+  refactorings in separate commits from changes to functionality so reviewers
+  can assess each change independently.
+- Refactoring MUST preserve observable behavior. Before a substantial refactoring
+  of code with coverage gaps, add characterization tests for the affected
+  behavior. Run them against the original code and again after refactoring.
+  Track discrepancies with the requirements separately and test any intentional
+  behavior change as a distinct fix.
+- Record technical debt in GitHub issues. Describe its impact and the work
+  needed to resolve it. Link an existing issue if it already covers the debt.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -359,4 +373,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.17.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.18.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
