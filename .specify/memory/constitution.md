@@ -251,6 +251,19 @@ across layers so a single concept remains easy to trace.
 - Remove commented-out code. Every TODO in source code MUST reference a GitHub
   issue so reviewers can track the remaining work.
 
+#### Contract-first REST APIs
+
+- During technical planning, define each new or changed REST operation in a
+  version-controlled OpenAPI contract before implementing it. Specify the method,
+  path, access requirements, parameters, request body where applicable, response
+  statuses, media types and schemas, including RFC 9457 errors. Swagger UI MUST
+  display the same contract used by the backend and frontend.
+- If requirements change during implementation, revise the contract first.
+  Identify affected consumers and explain any incompatible changes in the pull
+  request. Keep the contract, affected code and tests in sync in the same change.
+- Integration tests MUST check requests and actual Ktor responses against the
+  OpenAPI contract for successful operations and documented failure cases.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -268,6 +281,7 @@ using real Bingo2 scenarios. Educational goals MUST NOT add unnecessary complexi
 - Backend: Kotlin on JDK 21, Ktor with native dependency injection, coroutines,
   Kotlinx Serialization, Gradle Kotlin DSL and a version catalog.
 - Logging: SLF4J and Logback.
+- REST contracts and documentation: OpenAPI and Swagger UI.
 - Persistence: Exposed DSL, JDBC, HikariCP, Flyway and PostgreSQL hosted by Supabase.
 - Frontend: Angular, strict TypeScript, standalone components, Signals, RxJS,
   Signal Forms, Angular Material, CDK, SCSS and custom game components.
@@ -290,4 +304,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.12.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.13.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
