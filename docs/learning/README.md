@@ -170,6 +170,23 @@ area separately against its own target. Track branch coverage from the start.
 5. **Review.** Inspect the assertions and branch report alongside the line
    percentages. Document any exclusions and publish reports in GitHub Actions.
 
+## Code design · Factory, Builder and Kotlin constructors
+
+### Exercise: prepare a game with a pending claim
+
+1. **Concept.** Compare a Kotlin constructor with named arguments and defaults,
+   a factory that creates a valid game, and a builder for test scenarios.
+2. **Motivation.** Look for repeated setup, unexplained numbers and calls with
+   several boolean flags. Identify which details matter to the reader.
+3. **Implementation.** Start with the simplest fixture for an active game.
+   Add a pending claim through the normal game operation. Try a factory for
+   shared creation rules and a test-only builder for varying claim queues.
+4. **Tests.** With each approach, verify that a pending claim blocks a draw
+   and that confirming the last invalid claim allows the next draw.
+5. **Review.** Compare call sites and how easily each approach permits invalid
+   states. Keep the simplest option that expresses the scenario. Explain any
+   retained pattern in the pull request.
+
 ## Static analysis and formatting
 
 **Current scope.** Run the same checks locally and in GitHub Actions.

@@ -160,7 +160,26 @@ browser, application and database run in different time zones.
 ### VII. Development practices
 
 Code, comments, repository documentation and Spec Kit artifacts MUST use English.
-Changes MUST follow the development workflow below. Further conventions await review.
+Changes MUST follow the development workflow below.
+
+#### Code design
+
+Apply Clean Code and SOLID to keep behavior easy to understand, test and change.
+
+- Give each component a clear responsibility. Separate business rules from
+  infrastructure. Keep contracts focused on their consumers and preserve
+  observable behavior across implementations.
+- Prefer composition over inheritance. Isolate real points of variation so
+  adding a supported behavior does not require changing unrelated rules.
+- Keep each business rule in one authoritative place (DRY). Choose the simplest
+  design that meets current requirements (KISS). Avoid speculative features,
+  layers and interfaces (YAGNI). When introducing a design pattern, explain
+  the concrete problem it solves in the pull request.
+- Use descriptive English names and idiomatic language features. Prefer
+  immutable data, Kotlin `val` and TypeScript `readonly` where appropriate.
+  Name domain constants and avoid ambiguous boolean arguments.
+- Reject invalid inputs and configuration early. Use guard clauses when
+  they reduce nesting and make the main path easier to follow.
 
 ### VIII. Delivery and traceability
 
@@ -200,4 +219,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.7.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.8.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
