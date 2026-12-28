@@ -306,6 +306,18 @@ implementation choices in their GitHub issues and pull requests.
   how modules communicate requires an ADR. A test helper confined to one suite
   normally needs only the pull request justification.
 
+#### Dependency updates
+
+- Configure Dependabot to check Gradle and npm for routine version updates
+  weekly as each ecosystem enters the repository. Group patch and minor updates
+  by ecosystem. Keep each major upgrade in a separate pull request so reviewers
+  can assess compatibility and migration needs independently.
+- Enable Dependabot alerts and security updates. Prioritize security fixes
+  as alerts arrive, independently of the weekly version update schedule.
+- Every dependency update, including a security fix, MUST pass the required
+  CI checks and receive manual maintainer approval before merge. Keep automatic
+  merging disabled for dependency updates.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -347,4 +359,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.16.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.17.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
