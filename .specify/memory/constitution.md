@@ -56,6 +56,18 @@ named. Choose keys per entity and keep join codes separate from internal IDs.
 The first valid claim in server-assigned order wins. Draws MUST remain blocked
 while claims await review or confirmation. A timestamp alone MUST NOT decide order.
 
+#### Transaction boundaries
+
+- Services MUST define the transaction boundary for each atomic business
+  operation through a transaction manager that encapsulates Exposed and JDBC.
+- All participating repositories MUST use the same transaction. They MUST NOT
+  commit independently. A failed operation MUST roll back all its writes.
+- Transactions MUST be short. External service calls and WebSocket delivery
+  MUST occur outside the transaction. Only committed changes may produce events.
+
+For example, joining an active game MUST persist the player, session and card
+together. If card creation fails, no partial membership or join event may remain.
+
 #### Dates, times and elapsed durations
 
 - PostgreSQL MUST store instants as TIMESTAMPTZ. Database connections and backend
@@ -118,4 +130,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.1.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.2.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
