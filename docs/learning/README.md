@@ -339,6 +339,25 @@ own card, manual marks and claim status. Never include draw history or the
 host sequence in a player response. A host may inspect a player's card only
 in the context of a bingo claim.
 
+### Exercise: write your first AsyncAPI contract
+
+1. **Concept.** Follow a bingo claim from the player's REST request to the
+   host's WebSocket notification. Identify the operation described in OpenAPI
+   and the message described in AsyncAPI.
+2. **Motivation.** Explain why a successful REST response to the player cannot
+   tell us whether the host saw the claim.
+3. **Implementation.** Before writing code, describe `BINGO_CLAIM_SUBMITTED`
+   in AsyncAPI. Define the backend as sender, the host as recipient and
+   `HOST` as the stream. Include a sample envelope and payload. In Markdown,
+   draw a Mermaid sequence diagram showing the commit and notification.
+4. **Tests.** Validate the example against the schema. Remove `eventId` and
+   verify that validation fails. Separately test that a player connection
+   never receives the host notification.
+5. **Review.** Add a diagram branch for a disconnect before delivery. Have the
+   host reconnect, subscribe, buffer events and request a REST snapshot.
+   Explain why a claim present in both the snapshot and a buffered event
+   appears only once in the review queue.
+
 ### Exercise: recovering a missed card update
 
 1. **Concept.** Explain how `eventId` identifies an event and `sequence`

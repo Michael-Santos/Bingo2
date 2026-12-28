@@ -264,6 +264,19 @@ across layers so a single concept remains easy to trace.
 - Integration tests MUST check requests and actual Ktor responses against the
   OpenAPI contract for successful operations and documented failure cases.
 
+#### Contract-first WebSocket events
+
+- During technical planning, define each new or changed WebSocket event in a
+  version-controlled AsyncAPI contract before implementing it. Specify the
+  channel, sender, authorized audience, stream, versioned envelope, payload
+  schema and required fields. Include an example message for each event.
+- Use Markdown to explain business triggers, delivery rules, ordering, duplicate
+  handling and recovery after disconnects or sequence gaps. Link to the AsyncAPI
+  contract for message definitions. Use Mermaid sequence diagrams to show how
+  REST commands, WebSocket notifications and recovery snapshots interact.
+- When a flow changes, update the affected contract, documentation and diagrams
+  in the same pull request so readers can trace each event to its business rule.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -282,6 +295,7 @@ using real Bingo2 scenarios. Educational goals MUST NOT add unnecessary complexi
   Kotlinx Serialization, Gradle Kotlin DSL and a version catalog.
 - Logging: SLF4J and Logback.
 - REST contracts and documentation: OpenAPI and Swagger UI.
+- WebSocket contracts and documentation: AsyncAPI, Markdown and Mermaid.
 - Persistence: Exposed DSL, JDBC, HikariCP, Flyway and PostgreSQL hosted by Supabase.
 - Frontend: Angular, strict TypeScript, standalone components, Signals, RxJS,
   Signal Forms, Angular Material, CDK, SCSS and custom game components.
@@ -304,4 +318,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.13.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.14.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
