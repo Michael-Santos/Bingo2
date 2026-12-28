@@ -215,14 +215,30 @@ error bodies. Keep the HTTP status meaningful. Use `type` as the primary problem
 identifier. Add a stable `code` extension only when a business rule needs a
 short identifier. Never branch on the wording of `title` or `detail`.
 
+### Exercise: distinguish a missing room from a failed lookup
+
+1. **Concept.** Compare throwing a custom `RoomNotFoundException` with returning
+   `JoinRoomResult.RoomNotFound` from a Kotlin sealed interface.
+2. **Motivation.** Explain why a player can correct a mistyped room code but
+   cannot fix a database outage by changing the code.
+3. **Implementation.** Start with a failing test for a missing room. Model the
+   join outcomes and use an exhaustive `when` in the HTTP layer. Let database
+   failures reach Ktor StatusPages. Share the Problem Details response mapper.
+4. **Tests.** Simulate an empty lookup and a repository exception separately.
+   Verify that only the empty lookup yields a missing-room problem, that neither
+   path creates a player and that the exception message stays private.
+5. **Review.** Add a new outcome and locate the branches that need updating.
+   Compare the sealed interface with Kotlin `Result` and Arrow `Either` on paper.
+
 ### Exercise: joining a room with a duplicate name
 
 1. **Concept.** Read sections 3 and 5. Identify the standard members, extension
    members and information that should stay out of public error responses.
 2. **Motivation.** Start with HTTP 409 and a text message. Change the wording
    and consider how Angular can still identify which field needs attention.
-3. **Implementation.** Map the conflict in Ktor StatusPages to the response
-   below. In Angular, highlight the name field and preserve the room code.
+3. **Implementation.** Map `JoinRoomResult.NameAlreadyTaken` directly to the
+   response below in the HTTP layer. In Angular, highlight the name field
+   and preserve the room code.
 4. **Tests.** Check the HTTP status and media type. Repeat with a translated
    detail and without the optional code. For an unknown type, show a generic
    conflict message without guessing which field caused the error.

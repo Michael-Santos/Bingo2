@@ -206,6 +206,23 @@ across layers so a single concept remains easy to trace.
   Optional business error codes MUST use SCREAMING_SNAKE_CASE when present.
   WebSocket event names MUST follow principle IV, as in `BINGO_CLAIM_SUBMITTED`.
 
+#### Error handling
+
+- Services MUST return typed outcomes for expected business decisions. Use
+  Kotlin sealed types for alternatives such as a successful join, a missing
+  room, a full room or a duplicate name. Callers MUST handle each alternative
+  explicitly. A completed review that finds a bingo claim invalid is a normal
+  game result.
+- Infrastructure failures and unexpected faults MUST propagate as exceptions.
+  The HTTP layer MUST handle these centrally with Ktor StatusPages. A failed
+  database lookup MUST NOT be reported as a missing room.
+- Keep HTTP concerns out of the domain. The REST layer MUST map typed outcomes
+  to responses and use the same RFC 9457 Problem Details format for all REST
+  errors, including errors handled by StatusPages. Use `application/problem+json`,
+  an appropriate HTTP status and a stable `type`. Add a stable `code` only when
+  a business rule needs a short identifier. Clients MUST NOT parse human-readable
+  messages to choose behavior. Never expose internal exception details.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -244,4 +261,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.9.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.10.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
