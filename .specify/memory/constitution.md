@@ -68,6 +68,19 @@ while claims await review or confirmation. A timestamp alone MUST NOT decide ord
 For example, joining an active game MUST persist the player, session and card
 together. If card creation fails, no partial membership or join event may remain.
 
+#### Transaction isolation
+
+- Services MUST default to PostgreSQL READ COMMITTED and document exceptions.
+- A recovery snapshot assembled by multiple queries MUST use one read-only
+  REPEATABLE READ transaction so game data and stream positions agree.
+- Draws, claim submission, claim review and game closure MUST coordinate
+  through the same exclusive per-game database lock under READ COMMITTED.
+  Acquire the lock before checking mutable game state. Never hold it while
+  waiting for the host. Persist pending claims to enforce the pause between requests.
+- Use SERIALIZABLE only for a documented consistency requirement. Handle
+  serialization failures by retrying the entire transaction with bounded
+  attempts and no duplicate external effects.
+
 #### Dates, times and elapsed durations
 
 - PostgreSQL MUST store instants as TIMESTAMPTZ. Database connections and backend
@@ -130,4 +143,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.2.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.3.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27

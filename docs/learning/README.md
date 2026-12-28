@@ -362,6 +362,26 @@ position for claim order within each game.
 5. **Review.** Compare foreign keys, index size and query plans. Explain how
    the server assigns positions atomically under concurrent requests.
 
+## Transaction isolation · Two PostgreSQL connections
+
+### Exercise: two host tabs request a draw
+
+1. **Concept.** In a disposable database, open connections A and B to the
+   same game. Start a READ COMMITTED transaction in each. Predict what each
+   tab sees if both read the same draw history before either writes.
+2. **Motivation.** Distinguish a retry of the same command from two distinct
+   commands. Serializing writes alone can still allow two different draws.
+3. **Implementation.** In A, lock the game's row with SELECT FOR UPDATE. In B,
+   try to lock that row and observe the wait. Record a draw in A and commit.
+   In B, read the history again after acquiring the lock. Roll back B.
+4. **Tests.** Repeat with A recording a pending claim instead. Verify that B
+   rejects the draw after seeing the claim. Repeat with A rolling back and
+   verify that no pending claim remains. Check that another game can proceed.
+5. **Review.** Read a game's state and sequence in separate queries while B
+   commits a change between them. Compare READ COMMITTED and REPEATABLE READ.
+   Relate the results to MVCC, non-repeatable reads and phantom rows. Practice
+   lost updates, deadlocks and retries after serialization failures separately.
+
 ## Time zones · PostgreSQL, Kotlin and Angular
 
 ### Exercise: reproduce a three-hour shift and test session expiry
