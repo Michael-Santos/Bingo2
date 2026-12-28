@@ -714,6 +714,29 @@ rate-limit counters in memory. Rebuild presence from authenticated connections.
 5. **Vendor lock-in.** List what would need to change to move the Angular
    build, Ktor service and PostgreSQL data to another provider.
 
+## Backend deployment and recovery
+
+### Walkthrough: replace Ktor during a game
+
+1. **Setup.** Use an isolated local container and test database. Save manual
+   marks and queue two claims. Record the host's queue and each player's view.
+2. **Planned stop.** Trace a termination signal (`SIGTERM`) through the Ktor
+   lifecycle. Observe when the service stops accepting work, how outstanding
+   requests finish and when sockets, jobs and database connections close.
+   Repeat with a stalled request to check the configurable shutdown deadline.
+3. **Abrupt stop.** Repeat from the same initial state with a forced stop
+   (`SIGKILL`) of the disposable backend. Explain how the browser detects a
+   lost connection without a WebSocket close frame.
+4. **Recovery.** After each stop, start the replacement against the same
+   database. Measure the interruption. Verify automatic reconnection, valid
+   sessions, saved marks, claim order and blocked draws. Compare each restored
+   view with the original. Repeat the committed draw retry exercise separately.
+5. **Alternatives.** Compare Recreate, rolling updates, blue-green and canary
+   deployments. Sketch a host and player connected to different instances.
+   Follow a claim through an in-memory publisher and identify what horizontal
+   scaling would require for delivery across instances. Compare the resources
+   needed during each rollout with the monthly budget.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through

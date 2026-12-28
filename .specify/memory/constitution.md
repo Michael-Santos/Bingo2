@@ -412,6 +412,22 @@ Move a ticket to Done only after the applicable checks below pass.
   Avoid unbounded usage charges. Configure usage alerts where available and
   enforce spending limits independently of notifications.
 
+#### Backend deployment and recovery
+
+- Run one Ktor instance for the MVP. Use Recreate deployments, stopping the
+  previous instance before starting its replacement. Schedule deployments
+  outside active games whenever practical to minimize interruptions.
+- Planned stops MUST use graceful shutdown with a configurable deadline.
+  Stop accepting new work, allow in-flight transactions to finish or roll back,
+  close WebSocket sessions and stop background jobs before releasing the
+  database pool. A stalled operation MUST NOT block shutdown indefinitely.
+- After a planned restart or abrupt failure, clients MUST reconnect automatically
+  and restore valid sessions and committed game state from authorized snapshots
+  as defined in principle IV. Recovery MUST work even if no close frame arrived.
+- Automated tests MUST cover both shutdown paths. Verify that saved marks,
+  pending claim order and the draw lock survive a restart and that retrying
+  an accepted draw with the same idempotency key cannot create another draw.
+
 ### IX. Learning through implementation
 
 Codex MUST update the [learning plan](../../docs/learning/README.md) in English
@@ -456,4 +472,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.22.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.23.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
