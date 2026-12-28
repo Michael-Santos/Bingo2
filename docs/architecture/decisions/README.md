@@ -8,6 +8,16 @@ the constraints, alternatives and trade-offs behind the decision.
 | 0001 | [Adopt a modular monolith for the backend](0001-modular-monolith.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 | 0002 | [Rebuild the MVP after database loss](0002-mvp-disaster-recovery.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 | 0003 | [Recover missed events with heartbeats and snapshots](0003-heartbeat-recovery.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0004 | [Adopt a layered architecture](0004-layered-architecture.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0005 | [Use Kotlin and Ktor for the backend](0005-kotlin-ktor.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0006 | [Use REST commands and WebSocket events](0006-rest-websocket.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0007 | [Adopt PostgreSQL as the source of truth](0007-postgresql-authority.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0008 | [Adopt hybrid concurrency control](0008-hybrid-concurrency.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0009 | [Adopt contract-first API design](0009-contract-first.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0010 | [Use single-instance deployment for the MVP](0010-single-instance-deployment.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0011 | [Organize Angular by feature](0011-angular-by-feature.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0012 | [Adopt hybrid error handling](0012-hybrid-error-handling.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0013 | [Adopt GitHub Flow](0013-github-flow.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 
 ## Adding a decision
 
