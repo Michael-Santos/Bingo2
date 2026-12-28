@@ -28,6 +28,24 @@ The backend MUST enforce input validation, rate limits, CSRF protection and expl
 origin checks. Critical commands MUST be idempotent. Secrets MUST stay out of source
 control, browser bundles and logs. Required configuration MUST be checked at startup.
 
+#### Sliding expiration and room closure
+
+- Track inactivity separately for the room and each participant session.
+  The default window is 24 elapsed hours. Creating or joining a room starts
+  the participant's session and sets the room's last activity time.
+- Accepted game starts, draws, marks, unmarks, bingo claims, validation requests,
+  result confirmations and configuration changes renew the room and only the
+  acting participant's session. Receiving events, heartbeats, automatic
+  reconnects, snapshot recovery and rejected requests renew neither clock.
+- Check expiration before applying a renewal. At the deadline, an expired
+  session cannot be revived by a late command. Expiring a player's session
+  ends only that player's access.
+- Close the room when either its inactivity deadline or the host's session
+  deadline is reached, even if other participants remain active. Invalidate
+  all sessions for that room, end its WebSocket connections and reject further
+  access. Do not transfer ownership. A disconnected host can return while
+  both the room and the host session remain valid.
+
 ### IV. Real-time communication
 
 Business commands and queries MUST use REST. WebSocket business events MUST use a versioned
@@ -80,9 +98,9 @@ while claims await review or confirmation. A timestamp alone MUST NOT decide ord
 
 #### Retention and cleanup
 
-- Rooms and participant sessions MUST expire independently after 24 hours
-  of inactivity by default. Enforce expiry at the deadline, even if the
-  cleanup job has not run. Preserve active games while their rooms remain valid.
+- Enforce the expiration and closure rules in principle III at the deadline,
+  even if the cleanup job has not run. Preserve active games while their
+  rooms remain valid.
 - Retain finished games, cards, marks, draws and claims for 24 hours after
   game completion by default. Retain idempotency records for 24 hours by
   default, respecting each operation's validity window.
@@ -517,4 +535,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.26.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.27.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28

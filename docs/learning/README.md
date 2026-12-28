@@ -654,6 +654,22 @@ position for claim order within each game.
    offset corrections. A fixed JVM clock does not control PostgreSQL's
    `now()`; use explicit fixture timestamps in integration tests.
 
+### Exercise: distinguish a disconnected host from an expired host
+
+1. **Setup.** Set the clock to Monday 14:00 UTC. The host starts a game
+   and disconnects. On Tuesday at 13:00 UTC a player marks a cell. Verify
+   that the room and player deadlines move to Wednesday 13:00 UTC while
+   the host deadline remains Tuesday 14:00 UTC.
+2. **Recovery.** Reconnect the host one minute before expiry. Restore the
+   snapshot and receive heartbeats. Check that none of these renews the
+   session. Repeat with a rejected command.
+3. **Boundary.** At Tuesday 14:00 UTC, attempt a draw. Verify that the room
+   closes before the command can renew it. Check that all tabs lose access,
+   even before cleanup runs. A player cannot take ownership.
+4. **Contrast.** Repeat with an accepted host draw one second before expiry.
+   Verify that the room stays open and the player's deadline stays unchanged.
+   When that player expires, the host retains access.
+
 ## Hybrid persistence · PostgreSQL and Ktor
 
 **MVP decision.** PostgreSQL is authoritative for rooms, participants,
