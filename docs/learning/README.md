@@ -342,6 +342,26 @@ penalty. Resume draws only if the queue is empty and the game is still active.
 5. **Review.** Race a draw against the first claim. Verify that the server
    either commits the draw before accepting the claim or rejects the draw.
 
+## Database design · Choosing keys by entity
+
+**Project decision.** Choose primary keys per entity. Document the rationale
+for each choice in the data model before creating migrations. Keep the room
+join code separate from the internal room ID. Use an explicit server-assigned
+position for claim order within each game.
+
+### Exercise: model the bingo claim queue
+
+1. **Concept.** Compare BIGINT identity, UUID v4, UUID v7 and composite keys.
+2. **Motivation.** Distinguish identifying a claim from deciding which claim
+   the host must review first.
+3. **Implementation.** Sketch one design with a claim ID and a unique
+   (game ID, position) pair, and another using the pair as the primary key.
+4. **Tests.** Allow two games to have a first claim. Reject duplicate positions
+   within one game. Submit simultaneous claims and recover the same review
+   order after restarting the server.
+5. **Review.** Compare foreign keys, index size and query plans. Explain how
+   the server assigns positions atomically under concurrent requests.
+
 ## Hybrid persistence · PostgreSQL and Ktor
 
 **MVP decision.** PostgreSQL is authoritative for rooms, participants,
