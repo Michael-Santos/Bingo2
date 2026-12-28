@@ -74,6 +74,10 @@ automated tests. Tests MUST use Given/When/Then and cover failure paths.
 Reviewers MUST assess behavior alongside progressive and risk-based coverage
 targets. The learning plan records the targets and exercises.
 
+Use 30 players plus one host per room as the MVP load test baseline. The MVP
+MUST NOT impose a player count limit per room. Test that an otherwise eligible
+31st player can join. The baseline does not guarantee server capacity.
+
 ### VI. Persistence and data integrity
 
 PostgreSQL MUST hold all business state needed to recover a game. Live connections,
@@ -239,7 +243,7 @@ across layers so a single concept remains easy to trace.
 
 - Services MUST return typed outcomes for expected business decisions. Use
   Kotlin sealed types for alternatives such as a successful join, a missing
-  room, a full room or a duplicate name. Callers MUST handle each alternative
+  room or a duplicate name. Callers MUST handle each alternative
   explicitly. A completed review that finds a bingo claim invalid is a normal
   game result.
 - Infrastructure failures and unexpected faults MUST propagate as exceptions.
@@ -535,4 +539,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.27.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.28.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28

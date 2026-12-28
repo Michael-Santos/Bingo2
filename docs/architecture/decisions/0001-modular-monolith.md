@@ -6,7 +6,8 @@
 
 ## Context
 
-Bingo2 targets casual games with up to 30 players per room. Some actions span
+Bingo2 uses 30 players plus one host per room as a load test baseline.
+Rooms have no fixed player count limit in the MVP. Some actions span
 several responsibilities. When a player joins an active game, membership, the
 session and the card must all be saved together. We also want to keep business
 rules easy to test as the game evolves.
