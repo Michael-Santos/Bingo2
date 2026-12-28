@@ -28,6 +28,29 @@ opens two tabs and clicks Draw in both. Explain why disabling a button in one
 tab cannot enforce a rule across tabs. Then use the concurrency test results
 to check how many draws the backend accepted and persisted.
 
+## From Ready to Done
+
+### Walkthrough: block draws while a bingo claim awaits review
+
+**Definition of Ready.** Can we start the ticket? A request to “pause draws”
+leaves a question open. What happens if the host has two tabs? Resolve it
+before implementation. The backend must enforce the pause for the entire game.
+Identify the pending claim state and link the relevant command contract.
+
+**Acceptance criteria.** What must this particular ticket deliver? With a
+pending claim, a draw from either host tab must be rejected. The draw history
+must stay unchanged and neither tab may receive a new draw event.
+
+**Definition of Done.** What evidence lets us close the work? Review the
+two-tab test results, required CI checks, updated documentation and checklist.
+Even with passing tests, an open pull request means the ticket is still in
+review. After the approved merge, verify the issue is updated and closed
+before marking it Done.
+
+**Compare with a documentation ticket.** For the constitution, review the
+agreed wording, references and links. A two-tab application test would tell
+us nothing about the quality of that document.
+
 ## Practicing test-driven development (TDD)
 
 Practice during feature implementation. Start with one observable behavior

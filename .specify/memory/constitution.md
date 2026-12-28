@@ -350,6 +350,32 @@ Work MUST be traceable from an epic through a story and technical issue to its
 Spec Kit checklist and pull request. Closing a story requires checking its acceptance
 criteria. Closing an epic requires completing its stories.
 
+#### Definition of Ready (DoR)
+
+A ticket MUST meet the following conditions before development begins.
+
+- The objective, scope and acceptance criteria describe a testable outcome.
+- Dependencies are identified and blockers to starting work are resolved.
+- Technical decisions needed to begin are settled. The ticket links to the
+  applicable Spec Kit artifacts and contracts available for this stage.
+
+Apply these checks to the ticket's purpose. A planning ticket can be ready
+when it identifies the question to resolve and the expected decision record.
+The implementation ticket that depends on that decision must wait for it.
+
+#### Definition of Done (DoD)
+
+Move a ticket to Done only after the applicable checks below pass.
+
+- The deliverable is complete and its acceptance criteria have been verified.
+- Relevant tests and required CI checks pass. Documentation-only work requires
+  checks appropriate to the changed documents.
+- Affected documentation, Spec Kit checklists and learning material are current.
+- For repository changes, review is complete, discussions are resolved and
+  the linked pull request has merged into `main` with maintainer authorization.
+- The GitHub issue reflects the outcome and is closed. Verify story acceptance
+  criteria and epic completion at their own level using the linked work.
+
 ### IX. Learning through implementation
 
 Codex MUST update the [learning plan](../../docs/learning/README.md) in English
@@ -394,4 +420,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.19.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.20.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
