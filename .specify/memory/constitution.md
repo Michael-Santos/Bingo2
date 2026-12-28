@@ -1,6 +1,7 @@
 # Bingo2 Constitution
 
-Working draft for issue #3. Ratification is pending.
+The maintainer ratified the first edition under
+[issue #3](https://github.com/Michael-Santos/Bingo2/issues/3).
 
 Use the [documentation index](../../docs/README.md) to find the technical guides.
 Their requirements implement the principles below. The constitution takes
@@ -212,10 +213,23 @@ Squash merging is experimental.
 
 ## Governance
 
-The maintainer reviews amendments by pull request. Each proposed change MUST state
-its rationale, affected principles and migration needs. Reviews MUST check compliance
-with the adopted rules. Use major versions for incompatible changes, minor versions
-for new or expanded principles and patches for clarifications. Ratification requires
-explicit maintainer approval after review of the remaining principles.
+Review this constitution as needed when requirements, architecture or operating
+constraints change. The maintainer has final authority over amendments.
 
-**Version**: 0.30.1 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+- Every amendment MUST link a GitHub issue and go through a pull request.
+  Explain the rationale, affected principles, migration needs and proposed
+  version change. Include an ADR for significant architectural decisions.
+- Reviewers MUST check compliance with the adopted principles and identify
+  affected guides and Spec Kit artifacts. Update affected documents alongside
+  the amendment. AI assistants MUST disclose proposed changes to approved
+  principles and obtain explicit maintainer approval before applying them.
+- Record the maintainer's approval before merging. Approval of an amendment
+  does not authorize Codex to merge its pull request.
+
+Version the constitution independently of product releases. The first ratified
+edition is 1.0.0. Increment MAJOR for incompatible changes, MINOR for new or
+expanded principles and PATCH for clarifications or editorial corrections.
+Preserve the original ratification date and update the amendment date with
+each revision.
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-28 | **Last Amended**: 2026-12-28
