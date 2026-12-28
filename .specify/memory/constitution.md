@@ -59,7 +59,7 @@ while claims await review or confirmation. A timestamp alone MUST NOT decide ord
 #### MVP game history
 
 - The system MUST retain only the data needed to run games, recover sessions,
-  resolve claims and deliver results. Active games MUST remain recoverable,
+  resolve claims and deliver results. Active games MUST survive backend restarts,
   including manual marks, draw order and pending claim decisions.
 - Completing a game MUST NOT invalidate participants' sessions in an open room.
   Cleanup MUST preserve the state needed to start another game in that room.
@@ -421,7 +421,7 @@ Move a ticket to Done only after the applicable checks below pass.
   Stop accepting new work, allow in-flight transactions to finish or roll back,
   close WebSocket sessions and stop background jobs before releasing the
   database pool. A stalled operation MUST NOT block shutdown indefinitely.
-- After a planned restart or abrupt failure, clients MUST reconnect automatically
+- After a planned restart or abrupt backend failure, clients MUST reconnect automatically
   and restore valid sessions and committed game state from authorized snapshots
   as defined in principle IV. Recovery MUST work even if no close frame arrived.
 - Automated tests MUST cover both shutdown paths. Verify that saved marks,
@@ -443,6 +443,24 @@ Move a ticket to Done only after the applicable checks below pass.
 - Preserve applied Flyway versioned migrations in shared environments. Use new
   migrations for corrections. An application rollback MUST NOT automatically
   reverse database migrations.
+
+#### Disaster recovery
+
+Measure recovery time from the start of the outage until the affected service
+is usable again. Validate the following MVP objectives through recovery drills.
+
+- For a backend restart with PostgreSQL available, target automatic recovery
+  within two minutes (RTO) with zero loss of committed, unexpired data (RPO).
+- After total database loss, target manual restoration of service within
+  24 hours. The MVP accepts loss of all temporary game and session data.
+  Rebuild the schema from versioned Flyway migrations. Automated tests MUST
+  verify that a fresh database supports creating a room and playing a new game.
+- Maintain a recovery runbook covering release artifacts, configuration,
+  database reconstruction and service verification. During a provider outage,
+  assess whether to wait or rebuild elsewhere within the infrastructure budget.
+  The MVP does not require a standby environment or scheduled production backups.
+- Revisit [ADR-0002](../../docs/architecture/decisions/0002-mvp-disaster-recovery.md)
+  before introducing persistent accounts, rankings, statistics or game history.
 
 ### IX. Learning through implementation
 
@@ -488,4 +506,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.24.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.25.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28

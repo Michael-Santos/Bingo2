@@ -764,6 +764,26 @@ exercise and do not prescribe the production schema.
 Read [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html)
 and [Flyway versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations).
 
+## Disaster recovery and high availability
+
+### Lab: rebuild a schema and restore a backup
+
+Codex runs this lab with disposable Docker containers and synthetic data only.
+
+1. **Objectives.** Use the [runbook](../operations/recovery.md) to compare a
+   backend restart with total database loss. Measure outage duration against
+   the RTO and identify the last recovered write when assessing the RPO.
+2. **Rebuild.** Apply Flyway migrations to a fresh PostgreSQL database. Automate
+   the new-room and gameplay checks. Explain why the old room is absent.
+3. **Restore.** In a separate fixture, save a mark, create a logical archive
+   with `pg_dump` in custom format, then save another mark. Use `pg_restore`
+   on a clean database and verify which mark returned. Record the recovery
+   point and elapsed time. Compare the result with schema reconstruction.
+4. **Alternatives.** Compare logical and physical backups. Explore write-ahead
+   logging (WAL), point-in-time recovery (PITR) and replication. Discuss how
+   high availability and disaster recovery address different failures, including
+   an accidental deletion replicated to a standby.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through

@@ -6,6 +6,7 @@ the constraints, alternatives and trade-offs behind the decision.
 | ID | Decision | Status | Issue |
 | --- | --- | --- | --- |
 | 0001 | [Adopt a modular monolith for the backend](0001-modular-monolith.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0002 | [Rebuild the MVP after database loss](0002-mvp-disaster-recovery.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 
 ## Adding a decision
 
