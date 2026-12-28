@@ -376,6 +376,24 @@ Move a ticket to Done only after the applicable checks below pass.
 - The GitHub issue reflects the outcome and is closed. Verify story acceptance
   criteria and epic completion at their own level using the linked work.
 
+#### Product releases
+
+- Release at functional milestones using one Semantic Versioning (SemVer)
+  version for the monorepo. The shared product version identifies the frontend
+  and backend artifacts from the same revision. Each remains independently
+  deployable. Constitution revisions follow their own version history.
+- Follow GitHub Flow with short-lived branches. Release from a tested commit
+  on `main` without maintaining release branches during the MVP.
+- The maintainer manually starts the release workflow in GitHub Actions.
+  The workflow MUST create the Git tag, generate the changelog, build versioned
+  artifacts and publish the GitHub Release. Link each release to its source
+  commit and the pull requests and tickets it includes.
+- When a milestone requires acceptance testing, publish a release candidate
+  such as `1.0.0-rc.1`. If a fix changes the candidate, issue a new candidate
+  for validation. Publish the stable release from the accepted revision.
+- Production deployment requires separate manual approval. Use feature flags
+  only when a feature needs rollout control independent of deployment.
+
 ### IX. Learning through implementation
 
 Codex MUST update the [learning plan](../../docs/learning/README.md) in English
@@ -420,4 +438,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.20.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.21.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27

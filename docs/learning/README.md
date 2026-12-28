@@ -51,6 +51,56 @@ before marking it Done.
 agreed wording, references and links. A two-tab application test would tell
 us nothing about the quality of that document.
 
+## Release management and Git history
+
+### Walkthrough: follow a bingo fix into production
+
+1. **Scope.** Choose a functional milestone. Explain which public contracts
+   determine a SemVer change. Distinguish the product version from the
+   constitution version and the WebSocket envelope version.
+2. **Traceability.** Follow a ticket through its pull request to the commit on
+   `main`. Identify what the maintainer selects when starting GitHub Actions.
+   Trace the tag, generated changelog, frontend and backend artifacts and
+   GitHub Release back to that revision.
+3. **Acceptance.** Suppose a host sees a duplicate claim after reconnecting
+   in `1.0.0-rc.1`. Follow the fix into `1.0.0-rc.2`. Check that the stable
+   release uses the revision that passed acceptance, even if `main` has moved.
+4. **Deployment.** Locate the separate production approval. Compare publishing
+   a release, deploying each artifact and enabling a feature. Use a future
+   pause button to discuss when a feature flag is worth testing and maintaining.
+5. **Recovery.** Compare rolling back a deployed artifact with releasing a
+   hotfix. Check database and client compatibility before choosing a rollback.
+
+### Git lab: why did a second ticket appear in the HoC pull request?
+
+Use a disposable repository with synthetic commits. Codex demonstrates the
+operations while the maintainer reviews the history and trade-offs. Here
+`epic-br` is a market branch and `hoc` is the central integration branch.
+
+```text
+A --- B --- H           hoc
+       \
+        C --- D         epic-br (D implements ticket 101)
+               \
+                E       feature-102
+```
+
+1. Compare the proposed changes from `feature-102` into each target. Identify
+   why the HoC review includes C and D even when E touches an unrelated file.
+2. Start each experiment from the same graph. Compare a regular merge, squash,
+   rebase and cherry-pick of E with `-x`. Inspect the resulting parent IDs,
+   commit messages and file changes. Which operation preserves the original
+   commit identity? Which brings in changes from other tickets?
+3. Compare `git cherry -v hoc feature-102` and `git patch-id --stable` on
+   individual diffs. Repeat with a conflict resolved differently. Explain why
+   matching a patch and tracing a ticket through a release are separate checks.
+4. Compare a forward-port from a market release to HoC with a backport of a
+   central fix to a supported release. Discuss the coordination cost of two
+   target branches versus Bingo2's single integration branch.
+5. **Later study.** Explore a merge queue with two concurrent pull requests.
+   Separate the problem of testing changes together from the problem of
+   unwanted commits already present in a branch's history.
+
 ## Practicing test-driven development (TDD)
 
 Practice during feature implementation. Start with one observable behavior
