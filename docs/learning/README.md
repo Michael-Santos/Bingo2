@@ -261,6 +261,25 @@ Content-Type: application/problem+json
 }
 ```
 
+## Structured logging · SLF4J and Logback
+
+### Exercise: investigate a claim missing from the host's screen
+
+1. **Concept.** Compare a local text log with the same record in production
+   JSON. Identify which fields you would filter by in a log viewer such as
+   New Relic. Use local logs for this exercise.
+2. **Motivation.** Submit two claims concurrently. Explain why filtering by
+   game ID alone mixes the two requests and why timestamps cannot decide priority.
+3. **Implementation.** Follow one `correlationId` from the REST request through
+   the database commit and the attempt to send the event to the host. Include
+   the event ID on the send record. Repeat with the host disconnected.
+4. **Tests.** Capture the logs and verify that concurrent requests keep separate
+   IDs, a rollback produces no send attempt and a failed send leaves the claim
+   committed. Check that fixture names, room codes and cookies never appear.
+5. **Review.** Identify the last confirmed step in each run. Explain how to
+   check the host's recovery snapshot and what evidence would still be needed
+   to confirm that the browser displayed the claim.
+
 ## Secrets management · Ktor and GitHub Actions
 
 - [ ] Load and validate backend environment variables at startup.

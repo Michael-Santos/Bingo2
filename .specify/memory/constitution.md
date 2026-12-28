@@ -223,6 +223,22 @@ across layers so a single concept remains easy to trace.
   a business rule needs a short identifier. Clients MUST NOT parse human-readable
   messages to choose behavior. Never expose internal exception details.
 
+#### Logging and observability
+
+- The backend MUST use SLF4J and Logback. Render logs as readable text locally
+  and structured JSON in production. Include a UTC timestamp, level and stable
+  event name. Log elapsed time as `durationMs` for timed operations.
+- Assign each incoming request a unique `correlationId`. Include it in related
+  log entries across coroutine boundaries, including any WebSocket publication
+  triggered after commit. Keep event IDs independent so one request can produce
+  multiple events. A successful send alone cannot confirm client receipt.
+- Use DEBUG for diagnostics, INFO for key lifecycle events, WARN for recoverable
+  disruptions and ERROR for unexpected failures. Log each exception once at
+  its handling boundary. Expected business decisions MUST NOT generate ERROR logs.
+- Logs MUST exclude credentials, cookies, session identifiers, room codes,
+  player names, card contents and raw payloads. Apply these rules to exception
+  details too. Use internal identifiers only when needed for diagnosis.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -239,6 +255,7 @@ using real Bingo2 scenarios. Educational goals MUST NOT add unnecessary complexi
 
 - Backend: Kotlin on JDK 21, Ktor with native dependency injection, coroutines,
   Kotlinx Serialization, Gradle Kotlin DSL and a version catalog.
+- Logging: SLF4J and Logback.
 - Persistence: Exposed DSL, JDBC, HikariCP, Flyway and PostgreSQL hosted by Supabase.
 - Frontend: Angular, strict TypeScript, standalone components, Signals, RxJS,
   Signal Forms, Angular Material, CDK, SCSS and custom game components.
@@ -261,4 +278,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.10.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.11.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
