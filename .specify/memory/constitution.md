@@ -292,6 +292,20 @@ implementation choices in their GitHub issues and pull requests.
   record `Superseded`, link both records to each other and update the index.
   Retain the original reasoning so readers can reconstruct the change.
 
+#### Adopting dependencies
+
+- Each pull request that adds a direct third-party dependency MUST explain
+  the need it addresses and why the chosen library fits better than available
+  platform features, existing dependencies or a small local implementation.
+- For each addition, assess maintenance activity, known vulnerabilities, license
+  compatibility, compatibility with the project stack, performance, artifact
+  size and the cost of replacing the library. Summarize relevant trade-offs
+  in the pull request so reviewers can evaluate the choice.
+- If the library introduces an architectural commitment, the pull request MUST
+  link the corresponding ADR. For example, adopting a framework that changes
+  how modules communicate requires an ADR. A test helper confined to one suite
+  normally needs only the pull request justification.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -333,4 +347,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.15.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.16.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
