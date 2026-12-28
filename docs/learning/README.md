@@ -480,6 +480,31 @@ own card, manual marks and claim status. Never include draw history or the
 host sequence in a player response. A host may inspect a player's card only
 in the context of a bingo claim.
 
+### Exercise: recover the last missed notification
+
+1. Follow [ADR-0003](../architecture/decisions/0003-heartbeat-recovery.md).
+   Drop the host notification after commit. Keep the socket open and send no
+   further business events. Verify that the next heartbeat reveals the gap.
+2. With the default five-second interval, delay the snapshot across two
+   heartbeats. Verify one in-flight request. Deliver the missing event late
+   and check that the pending claim appears exactly once.
+3. Verify that a player sees only room and personal positions. Heartbeats
+   must leave session expiry and business sequences unchanged.
+4. Use a controlled clock to stop heartbeats. Check the client just before
+   and at the default 15-second timeout, then observe reconnect and recovery.
+
+### Later lab: transactional outbox
+
+Use synthetic events to compare a dual write with storing a publication
+record in the business transaction. Simulate failures before publication and
+after sending but before marking a record published. Compare delivery guarantees
+and verify consumer idempotency with duplicated event IDs. Explain how eventual
+consistency differs from guaranteed processing of every event.
+
+Explore retries with exponential backoff, a dead-letter queue (DLQ) for repeated
+failures and change data capture (CDC) as an alternative to polling. Keep the
+lab separate from the MVP runtime.
+
 ### Exercise: write your first AsyncAPI contract
 
 1. **Concept.** Follow a bingo claim from the player's REST request to the
@@ -523,7 +548,7 @@ in the context of a bingo claim.
 2. **Motivation.** Let the host lead the shared-screen reveal while the
    backend alone determines whether the winning pattern is complete.
 3. **Implementation.** Persist the pending claim and notify the host with
-   `BINGO_CLAIMED`. Wait for the host's REST request before checking the
+   `BINGO_CLAIM_SUBMITTED`. Wait for the host's REST request before checking the
    card, marks, draws and winning rule. Show the result to the host. The
    confirmation request identifies the claim and cannot override the verdict.
 4. **Tests.** Reconnect the host before review and recover the pending claim

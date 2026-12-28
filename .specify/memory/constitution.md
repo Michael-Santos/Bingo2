@@ -30,13 +30,24 @@ control, browser bundles and logs. Required configuration MUST be checked at sta
 
 ### IV. Real-time communication
 
-Business commands and queries MUST use REST. WebSocket events MUST use a versioned
+Business commands and queries MUST use REST. WebSocket business events MUST use a versioned
 JSON envelope, past-tense SCREAMING_SNAKE_CASE names, event IDs and independent
 sequences for the room, host and each player. Draw events MUST reach the host only.
 
-After reconnecting or detecting a gap, clients MUST restore an authorized snapshot
-and apply only newer buffered events in sequence. Recovery MUST preserve manual
-marks without revealing draw history to players.
+Persist each stream sequence increment in the same transaction as the business
+change. A missed final event must be detectable even if no later event occurs.
+
+- Send a versioned WebSocket `HEARTBEAT` control message every 5 seconds by
+  default. Report the latest committed positions for `ROOM` and either `HOST`
+  or the recipient's own `PLAYER` stream. Heartbeats MUST NOT advance business
+  sequences or extend session lifetime.
+- Clients MUST reconnect automatically after 15 seconds without a heartbeat
+  by default. Both timing values MUST be configurable.
+- After reconnecting, detecting a gap or seeing a heartbeat ahead of local
+  state, restore an authorized REST snapshot. Allow only one recovery request
+  at a time per room per tab. Buffer events while restoring, discard duplicates
+  and apply only newer events in order. Recheck unresolved gaps after recovery.
+  Preserve manual marks without revealing draw history to players.
 
 ### V. Quality and testing
 
@@ -266,10 +277,10 @@ across layers so a single concept remains easy to trace.
 
 #### Contract-first WebSocket events
 
-- During technical planning, define each new or changed WebSocket event in a
+- During technical planning, define each WebSocket event or control message in a
   version-controlled AsyncAPI contract before implementing it. Specify the
-  channel, sender, authorized audience, stream, versioned envelope, payload
-  schema and required fields. Include an example message for each event.
+  channel, sender, authorized audience, relevant streams, versioned envelope, payload
+  schema and required fields. Include an example for each message type.
 - Use Markdown to explain business triggers, delivery rules, ordering, duplicate
   handling and recovery after disconnects or sequence gaps. Link to the AsyncAPI
   contract for message definitions. Use Mermaid sequence diagrams to show how
@@ -506,4 +517,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.25.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.26.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
