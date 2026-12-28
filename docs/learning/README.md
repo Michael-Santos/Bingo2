@@ -362,6 +362,26 @@ position for claim order within each game.
 5. **Review.** Compare foreign keys, index size and query plans. Explain how
    the server assigns positions atomically under concurrent requests.
 
+## Time zones · PostgreSQL, Kotlin and Angular
+
+### Exercise: reproduce a three-hour shift and test session expiry
+
+1. **Concept.** Compare `LocalDateTime`, `OffsetDateTime`, `ZonedDateTime`
+   and `Instant`. Explain which information is lost when dropping an offset.
+2. **Motivation.** Store `2026-12-27 20:00:00-03` in both `TIMESTAMP` and
+   `TIMESTAMPTZ` columns. Read them in UTC and America/Sao_Paulo. Show how
+   treating the local value as UTC moves the event three hours earlier.
+3. **Implementation.** Round-trip the instant through PostgreSQL, Kotlin and
+   JSON as `2026-12-27T23:00:00Z`. Display it in Angular in Sao Paulo and
+   Tokyo. Verify that the local dates differ but the instant is unchanged.
+4. **Tests.** Inject a JVM `Clock` into the session policy. Use fixed clocks
+   just before, at and after 24 elapsed hours since the last activity. Expect
+   expiry at the boundary. Repeat across a daylight-saving transition and
+   verify that a new activity resets the deadline.
+5. **Review.** Trace the first point where the instant changes. Avoid manual
+   offset corrections. A fixed JVM clock does not control PostgreSQL's
+   `now()`; use explicit fixture timestamps in integration tests.
+
 ## Hybrid persistence · PostgreSQL and Ktor
 
 **MVP decision.** PostgreSQL is authoritative for rooms, participants,
