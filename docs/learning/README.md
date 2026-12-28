@@ -452,6 +452,27 @@ rate-limit counters in memory. Rebuild presence from authenticated connections.
 5. **Review.** Test a room becoming active between selection and deletion.
    Inspect batch counts and verify a failed batch can be safely retried.
 
+## PostgreSQL refresher · Reading query plans
+
+### Exercise: compare the claim queue and hourly cleanup
+
+1. **Concept.** Review sequential, index, index-only and bitmap heap scans.
+   Predict when scanning a small table might be cheaper than using an index.
+2. **Motivation.** Compare fetching the oldest pending claim for one game
+   with finding a batch of finished games past the retention deadline.
+3. **Implementation.** Use a disposable PostgreSQL instance. Seed both small
+   and busy rooms, refresh statistics with `ANALYZE` and inventory the indexes
+   created by constraints. Run `EXPLAIN (ANALYZE, BUFFERS)` on the two SELECT
+   queries using a fixed cutoff. Test one candidate at a time: a partial index
+   on game ID and sequence for pending claims, then a partial index on finish
+   time for finished games. Keep the data and query parameters identical.
+4. **Tests.** Check that both runs return the same rows in the required order.
+   Compare estimated and actual rows, loops, sorts, buffer hits and reads,
+   planning time and execution time. Repeat runs to separate warm-cache effects.
+5. **Review.** Record which indexes justify their storage and write costs.
+   Explain when an existing unique index suffices. Propose a Flyway migration
+   only for a change supported by the measurements.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through
