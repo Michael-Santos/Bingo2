@@ -144,6 +144,19 @@ together. If card creation fails, no partial membership or join event may remain
 These rules prevent the same event from acquiring different timestamps when the
 browser, application and database run in different time zones.
 
+#### Indexing and query performance
+
+- Enforce business uniqueness in PostgreSQL with unique constraints or
+  unique indexes where appropriate. All index changes MUST use Flyway migrations.
+- Review existing indexes, including those backing primary keys and unique
+  constraints, before adding one. Avoid redundant indexes. Evaluate referencing
+  foreign-key columns against actual joins, lookups and deletion patterns.
+- Justify additional indexes with representative queries and account for
+  storage and write costs. Validate significant optimizations by comparing
+  execution plans before and after the change on representative test data.
+- Avoid N+1 queries. Reads over potentially unbounded collections MUST use
+  pagination, bounded batches or another documented limit.
+
 ### VII. Development practices
 
 Code, comments, repository documentation and Spec Kit artifacts MUST use English.
@@ -187,4 +200,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.6.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.7.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
