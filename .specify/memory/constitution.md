@@ -1,50 +1,121 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Bingo2 Constitution
+
+Working draft for issue #3. Ratification is pending.
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Architecture and separation of responsibilities
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+The monorepo MUST keep the frontend and backend independently buildable and deployable.
+The backend MUST be a modular monolith organized by domain, with routes, services
+and repositories in separate layers. Business rules MUST be independent of transport.
+Angular code MUST be organized by feature. Only the backend may access PostgreSQL.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Technology choices
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+The project MUST use the stack listed below. Services MUST receive dependencies
+through constructors and remain testable without starting Ktor. The build MUST
+pin tool versions and commit the Gradle Wrapper and npm lockfile.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Security and access control
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+The backend MUST authenticate participants using server-side sessions and secure,
+HTTP-only cookies in production. Room codes MUST NOT authorize access to a player's
+card or host controls. Each request and event MUST respect room membership, role
+and resource ownership. Hosts may inspect a player's card only during claim review.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+The backend MUST enforce input validation, rate limits, CSRF protection and explicit
+origin checks. Critical commands MUST be idempotent. Secrets MUST stay out of source
+control, browser bundles and logs. Required configuration MUST be checked at startup.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+### IV. Real-time communication
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+Business commands and queries MUST use REST. WebSocket events MUST use a versioned
+JSON envelope, past-tense SCREAMING_SNAKE_CASE names, event IDs and independent
+sequences for the room, host and each player. Draw events MUST reach the host only.
+
+After reconnecting or detecting a gap, clients MUST restore an authorized snapshot
+and apply only newer buffered events in sequence. Recovery MUST preserve manual
+marks without revealing draw history to players.
+
+### V. Quality and testing
+
+Critical rules MUST follow Red, Green, Refactor. Business behavior MUST have
+automated tests. Tests MUST use Given/When/Then and cover failure paths.
+Reviewers MUST assess behavior alongside progressive and risk-based coverage
+targets. The learning plan records the targets and exercises.
+
+### VI. Persistence and data integrity
+
+PostgreSQL MUST hold all business state needed to recover a game. Live connections,
+presence and event distribution may remain in memory. Publish events only after
+commit. Flyway MUST manage schema changes through versioned SQL migrations.
+
+Tables MUST use plural English snake_case names. Constraints MUST be explicitly
+named. Choose keys per entity and keep join codes separate from internal IDs.
+The first valid claim in server-assigned order wins. Draws MUST remain blocked
+while claims await review or confirmation. A timestamp alone MUST NOT decide order.
+
+#### Dates, times and elapsed durations
+
+- PostgreSQL MUST store instants as TIMESTAMPTZ. Database connections and backend
+  runtime defaults MUST use UTC. Kotlin domain code MUST represent instants with
+  java.time.Instant, calendar dates with LocalDate and elapsed intervals with Duration.
+- REST and WebSocket payloads MUST encode instants as ISO 8601 UTC strings ending
+  in Z. Clients MUST preserve the instant and format it in the user's local time
+  zone for display. Code MUST NOT manually add or subtract a fixed time-zone offset.
+- Time-dependent business logic MUST receive an injectable java.time.Clock.
+  Production MUST use a UTC clock. Session expiry MUST be evaluated at 24 elapsed
+  hours since the last activity by default, independent of local calendar changes.
+- Tests MUST verify round trips across time zones, daylight-saving transitions
+  and the instants immediately before, at and after expiry. A session expires
+  when the clock reaches its deadline. Database tests MUST control fixture times
+  explicitly when the database uses its own clock.
+
+These rules prevent the same event from acquiring different timestamps when the
+browser, application and database run in different time zones.
+
+### VII. Development practices
+
+Code, comments, repository documentation and Spec Kit artifacts MUST use English.
+Changes MUST follow the development workflow below. Further conventions await review.
+
+### VIII. Delivery and traceability
+
+Work MUST be traceable from an epic through a story and technical issue to its
+Spec Kit checklist and pull request. Closing a story requires checking its acceptance
+criteria. Closing an epic requires completing its stories.
+
+### IX. Learning through implementation
+
+Document relevant concepts in English under docs/learning/ as features are built.
+Learning exercises SHOULD cover motivation, implementation, tests and alternatives
+using real Bingo2 scenarios. Educational goals MUST NOT add unnecessary complexity.
+
+## Technology stack
+
+- Backend: Kotlin on JDK 21, Ktor with native dependency injection, coroutines,
+  Kotlinx Serialization, Gradle Kotlin DSL and a version catalog.
+- Persistence: Exposed DSL, JDBC, HikariCP, Flyway and PostgreSQL hosted by Supabase.
+- Frontend: Angular, strict TypeScript, standalone components, Signals, RxJS,
+  Signal Forms, Angular Material, CDK, SCSS and custom game components.
+- Testing: JUnit Jupiter, MockK, Ktor Test Host, Testcontainers, Vitest, TestBed,
+  Angular Testing Library, Playwright and k6.
+
+## Development workflow
+
+Use GitHub Flow with a branch per technical ticket and a pull request into main.
+Use English Conventional Commits referencing the issue. Run applicable tests,
+formatting and static checks locally and in GitHub Actions. Resolve review discussions
+before merging. Codex MUST obtain explicit maintainer authorization before merging.
+Squash merging is experimental.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+The maintainer reviews amendments by pull request. Each proposed change MUST state
+its rationale, affected principles and migration needs. Reviews MUST check compliance
+with the adopted rules. Use major versions for incompatible changes, minor versions
+for new or expanded principles and patches for clarifications. Ratification requires
+explicit maintainer approval after review of the remaining principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 0.1.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
