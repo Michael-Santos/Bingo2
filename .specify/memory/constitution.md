@@ -56,6 +56,17 @@ named. Choose keys per entity and keep join codes separate from internal IDs.
 The first valid claim in server-assigned order wins. Draws MUST remain blocked
 while claims await review or confirmation. A timestamp alone MUST NOT decide order.
 
+#### MVP game history
+
+- The system MUST retain only the data needed to run games, recover sessions,
+  resolve claims and deliver results. Active games MUST remain recoverable,
+  including manual marks, draw order and pending claim decisions.
+- Completing a game MUST NOT invalidate participants' sessions in an open room.
+  Cleanup MUST preserve the state needed to start another game in that room.
+- The system MUST delete obsolete game data after the retention period.
+  It MUST NOT build a permanent match archive, player rankings or a complete
+  log of individual actions for the MVP.
+
 #### Transaction boundaries
 
 - Services MUST define the transaction boundary for each atomic business
@@ -161,4 +172,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.4.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.5.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
