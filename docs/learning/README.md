@@ -170,6 +170,21 @@ area separately against its own target. Track branch coverage from the start.
 5. **Review.** Inspect the assertions and branch report alongside the line
    percentages. Document any exclusions and publish reports in GitHub Actions.
 
+## Architecture decision records
+
+### Exercise: follow a decision from the issue to the code
+
+1. **Concept.** Open the [decision log](../architecture/decisions/README.md).
+   Find the current backend architecture and follow the link to ADR-0001.
+2. **Motivation.** Explain which part of joining an active game would become
+   harder if membership and cards lived in separate services.
+3. **Practice.** Sketch a hypothetical replacement using the template. Identify
+   what new evidence would justify the change. Keep this exercise uncommitted.
+4. **Check.** Describe which links and statuses would change after approval
+   and which parts of ADR-0001 must remain intact.
+5. **Review.** Compare the concise rule in the constitution with the reasoning
+   in the ADR. Identify the integration test that would protect atomic admission.
+
 ## Code design · Factory, Builder and Kotlin constructors
 
 ### Exercise: prepare a game with a pending claim

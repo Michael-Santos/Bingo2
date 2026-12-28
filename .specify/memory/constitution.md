@@ -277,6 +277,21 @@ across layers so a single concept remains easy to trace.
 - When a flow changes, update the affected contract, documentation and diagrams
   in the same pull request so readers can trace each event to its business rule.
 
+#### Architecture decision records
+
+Record decisions that change module boundaries, shared contracts, data ownership
+or other architectural commitments that would be costly to reverse. Keep routine
+implementation choices in their GitHub issues and pull requests.
+
+- Each architecture decision record (ADR) MUST use the shared template in the
+  [decision log](../../docs/architecture/decisions/README.md). Give it a stable
+  number, add it to the index and link the GitHub issue and any associated PR.
+- Explain the context, decision, alternatives and consequences. Mark proposals
+  as `Proposed` until the maintainer accepts or rejects them.
+- Preserve accepted decisions. When a new ADR replaces one, mark the previous
+  record `Superseded`, link both records to each other and update the index.
+  Retain the original reasoning so readers can reconstruct the change.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -318,4 +333,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.14.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.15.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
