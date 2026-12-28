@@ -67,6 +67,21 @@ while claims await review or confirmation. A timestamp alone MUST NOT decide ord
   It MUST NOT build a permanent match archive, player rankings or a complete
   log of individual actions for the MVP.
 
+#### Retention and cleanup
+
+- Rooms and participant sessions MUST expire independently after 24 hours
+  of inactivity by default. Enforce expiry at the deadline, even if the
+  cleanup job has not run. Preserve active games while their rooms remain valid.
+- Retain finished games, cards, marks, draws and claims for 24 hours after
+  game completion by default. Retain idempotency records for 24 hours by
+  default, respecting each operation's validity window.
+- The Ktor backend MUST run an idempotent hard-delete job hourly by default.
+  Retention periods and cleanup frequency MUST be configurable through
+  environment variables.
+- Process small transactional batches. Recheck eligibility before deletion,
+  respect foreign keys and preserve valid sessions and games. Log deletion
+  counts without credentials or session identifiers.
+
 #### Transaction boundaries
 
 - Services MUST define the transaction boundary for each atomic business
@@ -172,4 +187,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.5.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.6.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27

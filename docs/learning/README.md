@@ -438,6 +438,20 @@ rate-limit counters in memory. Rebuild presence from authenticated connections.
    players retain their cards and marks without appearing online.
 5. **Review.** Explain why an in-memory event alone cannot restore the game.
 
+### Exercise: expire one game while another is active
+
+1. **Concept.** Separate immediate expiry from scheduled hard deletion.
+   Compare hard and soft deletion and review PostgreSQL VACUUM and autovacuum.
+2. **Motivation.** A room can host a second game while the first game ages out.
+3. **Implementation.** Seed a finished game and an active game in the same
+   room. Use distinct cards and draws, active sessions and a controllable clock.
+4. **Tests.** Confirm the first game is retained just before 24 hours. At the
+   deadline, verify expiry before cleanup runs. Run cleanup twice. Only the
+   first game and its expired dependencies should disappear. Verify the second
+   run deletes zero rows and players can resume the active game.
+5. **Review.** Test a room becoming active between selection and deletion.
+   Inspect batch counts and verify a failed batch can be safely retried.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through
