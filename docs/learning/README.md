@@ -1,5 +1,33 @@
 # Bingo2 learning plan
 
+## How to use this plan
+
+The maintainer focuses on concepts, design decisions and evidence from tests.
+Codex handles the coding, test execution and documentation in the exercises
+below. The maintainer can follow every walkthrough without writing code.
+The checklists track project work and topics covered. Personal coding practice
+is optional.
+
+### Walkthrough for a new concept
+
+1. **Concept.** Explain the idea in plain language.
+2. **Motivation.** Identify the problem and what can go wrong.
+3. **Alternatives.** Compare the trade-offs that matter for this project.
+4. **Application.** Follow one concrete Bingo2 scenario.
+5. **Implementation.** Show the smallest excerpt that explains the decision.
+6. **Validation.** Report what was tested, including failure cases and any gaps.
+7. **Limits.** Describe when another approach would be preferable.
+
+Keep familiar topics such as Git and Docker brief. Build on prior experience
+with Jenkins and Angular when discussing CI and frontend changes. Walk through
+newer topics such as TDD, Ktor, AsyncAPI and ADRs step by step. Adjust the level
+of detail as familiarity grows.
+
+For example, when reviewing the draw interval, ask what happens if the host
+opens two tabs and clicks Draw in both. Explain why disabling a button in one
+tab cannot enforce a rule across tabs. Then use the concurrency test results
+to check how many draws the backend accepted and persisted.
+
 ## Practicing test-driven development (TDD)
 
 Practice during feature implementation. Start with one observable behavior

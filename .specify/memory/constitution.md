@@ -332,6 +332,18 @@ implementation choices in their GitHub issues and pull requests.
 - Record technical debt in GitHub issues. Describe its impact and the work
   needed to resolve it. Link an existing issue if it already covers the debt.
 
+#### AI-assisted development
+
+- The maintainer and Codex define requirements and choose the architecture
+  and technologies together. Before implementing a significant architectural
+  decision or a stack change, Codex MUST discuss the options and trade-offs
+  with the maintainer and obtain agreement.
+- Codex handles implementation, writes and runs tests, maintains documentation
+  and explains significant technical choices. All generated code MUST meet
+  the same quality and review standards as other contributions.
+- The maintainer reviews decisions and retains authority over merges.
+  Participation in design and review MUST NOT require writing code.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -340,9 +352,18 @@ criteria. Closing an epic requires completing its stories.
 
 ### IX. Learning through implementation
 
-Document relevant concepts in English under docs/learning/ as features are built.
-Learning exercises SHOULD cover motivation, implementation, tests and alternatives
-using real Bingo2 scenarios. Educational goals MUST NOT add unnecessary complexity.
+Codex MUST update the [learning plan](../../docs/learning/README.md) in English
+as features introduce new concepts. The goal is for the maintainer to explain,
+evaluate and challenge technical decisions using real Bingo2 scenarios.
+
+- Explain each new concept, the problem it solves, alternatives, trade-offs
+  and when another approach would work better. Show how it applies to Bingo2
+  using relevant code excerpts, test results and failure scenarios.
+- Adapt the depth to the maintainer's familiarity. Connect new ideas to prior
+  professional experience where useful and keep familiar topics brief.
+- Coding exercises are optional for the maintainer. Codex MUST still perform
+  the implementation and testing required by the ticket. Educational goals
+  MUST NOT add unnecessary complexity.
 
 ## Technology stack
 
@@ -373,4 +394,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.18.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.19.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
