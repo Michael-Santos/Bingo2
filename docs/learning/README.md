@@ -382,6 +382,21 @@ position for claim order within each game.
    Relate the results to MVCC, non-repeatable reads and phantom rows. Practice
    lost updates, deadlocks and retries after serialization failures separately.
 
+### Exercise: two tabs and the two-second draw interval
+
+1. **Concept.** A game lock orders competing commands. An idempotency key
+   identifies a retry. The interval limits distinct draws within one game.
+2. **Motivation.** The host may click in two tabs or lose a successful response.
+3. **Implementation.** Use a controllable clock and two database connections.
+   Submit two distinct keys simultaneously for the first draw. Expect one
+   accepted draw and one rejection. Record the accepted time as T.
+4. **Tests.** Retry the successful key at T + 1 second. Expect the original
+   number, one stored draw and one event in total. Reject a fresh key at
+   T + 1,999 ms. Accept another at T + 2,000 ms. In a separate run, verify
+   that a pending claim still blocks the draw at that boundary.
+5. **Review.** Repeat after a restart and with a second game. Explain why a
+   disabled button alone cannot enforce this rule across tabs.
+
 ## Time zones · PostgreSQL, Kotlin and Angular
 
 ### Exercise: reproduce a three-hour shift and test session expiry

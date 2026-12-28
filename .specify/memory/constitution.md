@@ -81,6 +81,24 @@ together. If card creation fails, no partial membership or join event may remain
   serialization failures by retrying the entire transaction with bounded
   attempts and no duplicate external effects.
 
+#### Concurrency and draw timing
+
+- Room creation and player admission MUST use uniqueness constraints and
+  idempotency keys. Configuration edits MUST use optimistic version checks
+  to reject stale writes. Game start MUST lock the room before checking eligibility.
+- Marking and unmarking MUST be idempotent. Check the card freeze and change
+  the mark atomically with respect to claim submission.
+- The backend MUST enforce a configurable minimum interval of **2 seconds**
+  by default between accepted draws in the same game. The first draw has no
+  delay. The host UI MUST show the remaining wait and disable drawing during it.
+- Under the game lock, resolve authorized retries of an accepted command
+  before applying the interval to new commands. A retry with the same key
+  and payload MUST return the original result without another draw or event.
+- For a new draw, check the server clock after acquiring the lock. Reject
+  early commands without extending the wait. At the exact deadline, allow
+  a draw only if all other rules permit it. Persist the accepted draw and
+  its timestamp together so switching tabs or restarting cannot reset the wait.
+
 #### Dates, times and elapsed durations
 
 - PostgreSQL MUST store instants as TIMESTAMPTZ. Database connections and backend
@@ -143,4 +161,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.3.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.4.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
