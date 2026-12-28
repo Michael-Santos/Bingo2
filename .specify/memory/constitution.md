@@ -239,6 +239,18 @@ across layers so a single concept remains easy to trace.
   player names, card contents and raw payloads. Apply these rules to exception
   details too. Use internal identifiers only when needed for diagnosis.
 
+#### Code documentation
+
+- Use KDoc for Kotlin and JSDoc for TypeScript. Document complex business rules,
+  side effects and public contract details that callers cannot infer from names
+  and types. For example, document when submitting a claim freezes a card and
+  when the player can edit it again.
+- Explain the reasoning behind non-obvious decisions. Omit comments that repeat
+  the code. Changes to behavior MUST update affected documentation in the same
+  pull request.
+- Remove commented-out code. Every TODO in source code MUST reference a GitHub
+  issue so reviewers can track the remaining work.
+
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
@@ -278,4 +290,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.11.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.12.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
