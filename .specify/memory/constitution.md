@@ -394,6 +394,24 @@ Move a ticket to Done only after the applicable checks below pass.
 - Production deployment requires separate manual approval. Use feature flags
   only when a feature needs rollout control independent of deployment.
 
+#### Environments and infrastructure costs
+
+- Use Docker Compose for local development. Provision staging on demand for
+  acceptance testing and stop idle resources afterwards. Keep local, staging
+  and production databases and credentials separate.
+- Automate temporary Angular previews per pull request only while hosting and
+  builds remain free. Remove previews when pull requests close. Use the staging
+  API when available and compatible. If staging is offline, fixtures may support
+  UI review. Reserve integration checks for a running backend. Previews MUST
+  never use production data or credentials.
+- Target USD 0 per month. Total monthly infrastructure spending across all
+  providers and environments MUST stay within USD 5. Any paid service requires
+  explicit maintainer approval, even within this budget.
+- Before choosing or changing infrastructure, assess total cost, free-tier
+  limits, overage controls and the effort to migrate to another provider.
+  Avoid unbounded usage charges. Configure usage alerts where available and
+  enforce spending limits independently of notifications.
+
 ### IX. Learning through implementation
 
 Codex MUST update the [learning plan](../../docs/learning/README.md) in English
@@ -438,4 +456,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.21.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27
+**Version**: 0.22.0 | **Ratified**: Pending | **Last Amended**: 2026-12-27

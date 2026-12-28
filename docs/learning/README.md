@@ -685,6 +685,35 @@ rate-limit counters in memory. Rebuild presence from authenticated connections.
    Explain when an existing unique index suffices. Propose a Flyway migration
    only for a change supported by the measurements.
 
+## Environments and infrastructure costs
+
+### Walkthrough: review a card layout before staging starts
+
+1. **Preview.** Follow a pull request from the Angular build to its temporary
+   URL. Review the card on a phone using sample data. Identify which checks
+   still need Ktor, PostgreSQL and a live WebSocket connection.
+2. **Staging.** Start staging on demand, check the API version and verify
+   environment-specific configuration. Submit a claim and confirm the host
+   receives it. Check that test sessions and data stay outside production.
+3. **Cleanup.** Trace what happens when the PR closes and staging stops.
+   Identify any resources still allocated. Sketch how infrastructure as code
+   could reproduce and remove an isolated full-stack preview in a later lab.
+
+### Walkthrough: assess a hosting option within the monthly budget
+
+1. **FinOps.** Check current provider terms. Estimate shared monthly usage for
+   builds, compute, storage and traffic across all environments. Compare a
+   typical month with a busy month against the USD 0 target and USD 5 ceiling.
+2. **Free tier.** Identify what happens at each quota. Distinguish usage
+   alerts from controls that prevent charges. Explain when to skip previews.
+3. **Cold starts and scale to zero.** Compare the first room creation after
+   idle time with a warm request. Check how the host reconnects and whether
+   scheduled cleanup still runs when the service sleeps.
+4. **JVM resources.** Observe total container memory and heap usage with up to
+   30 players in a room. Compare the measurements with the hosting limits.
+5. **Vendor lock-in.** List what would need to change to move the Angular
+   build, Ktor service and PostgreSQL data to another provider.
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through
