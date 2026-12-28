@@ -389,8 +389,32 @@ implementation choices in their GitHub issues and pull requests.
 ### VIII. Delivery and traceability
 
 Work MUST be traceable from an epic through a story and technical issue to its
-Spec Kit checklist and pull request. Closing a story requires checking its acceptance
+applicable Spec Kit artifacts and pull request. Closing a story requires checking its acceptance
 criteria. Closing an epic requires completing its stories.
+
+#### Spec Kit checks
+
+Keep the original Spec Kit templates unchanged. Apply these checks to each
+feature so the template's optional test examples cannot weaken principle V.
+
+1. **Specify and clarify.** Each functional specification MUST explicitly
+   request applicable automated tests, identify critical rules requiring TDD
+   and describe observable success and failure cases. Resolve ambiguities
+   that affect acceptance before planning.
+2. **Plan.** Record the Constitution Check in `plan.md` before research and
+   repeat it after design. Check the applicable principles, contracts and
+   test strategy at both points.
+3. **Tasks.** Map behavior and acceptance criteria to test and implementation
+   tasks by story. Each critical rule MUST have a test task that precedes
+   and blocks its implementation task.
+4. **Analyze.** After completing `tasks.md`, run `speckit-analyze` against
+   the specification, plan and tasks before implementation. Resolve conflicts
+   with the constitution in the affected artifacts and repeat the analysis.
+   Implementation MUST NOT start with unresolved constitutional violations.
+
+Keep checks proportional to the work. A small feature may use concise scenarios
+and focused tests. For documentation-only changes, verify the affected content,
+links and consistency without generating unrelated feature artifacts.
 
 #### Definition of Ready (DoR)
 
@@ -548,4 +572,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.29.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.30.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28

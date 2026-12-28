@@ -28,6 +28,31 @@ opens two tabs and clicks Draw in both. Explain why disabling a button in one
 tab cannot enforce a rule across tabs. Then use the concurrency test results
 to check how many draws the backend accepted and persisted.
 
+## Spec-driven development (SDD) with Spec Kit
+
+### Walkthrough: follow one critical rule from specification to delivery
+
+Use the [constitution](../../.specify/memory/constitution.md) to evaluate
+the work at each stage. Codex prepares the artifacts and demonstrates the
+checks. The maintainer reviews the decisions and evidence.
+
+1. **Specify.** In `spec.md`, request automated tests and TDD for the rule
+   that a pending bingo claim blocks new draws. Include a successful draw
+   and a rejected draw with unchanged history.
+2. **Clarify.** What if the host has two tabs? Confirm the restriction applies
+   to the entire game and lasts through confirmation of the verdict.
+3. **Plan.** Check the constitution before research. After design, check the
+   REST contract, database lock and absence of a draw event on rejection.
+   Explain why disabling the button alone cannot enforce the rule.
+4. **Tasks.** In `tasks.md`, link the story to a failing test task and make
+   the implementation task depend on it. Include a two-tab integration test.
+5. **Analyze.** Review the read-only `speckit-analyze` report. If a test task
+   is missing, correct the affected artifact separately and repeat the check
+   before implementation.
+6. **Implement and review.** Show the failing test, the smallest change that
+   makes it pass and the result after refactoring. Follow the issue and task
+   references into the pull request and verify the Definition of Done.
+
 ## From Ready to Done
 
 ### Walkthrough: block draws while a bingo claim awaits review
