@@ -737,6 +737,33 @@ rate-limit counters in memory. Rebuild presence from authenticated connections.
    scaling would require for delivery across instances. Compare the resources
    needed during each rollout with the monthly budget.
 
+## Rollback and roll forward
+
+### Walkthrough: rename a player column without losing writes
+
+Use an isolated PostgreSQL fixture. The column names illustrate a migration
+exercise and do not prescribe the production schema.
+
+1. **Baseline.** Start with a backend that reads and writes `players.name`.
+   Explain why a direct rename would break that backend on rollback.
+2. **Expand.** Add a nullable `display_name` in a new Flyway migration. Keep
+   `name` authoritative while the original backend remains a rollback target.
+   A transitional backend writes both columns in one transaction.
+3. **Migrate.** Copy existing names into the new column. Simulate a rollback,
+   add a player and edit another name through the original backend. Check for
+   both missing and stale values. Reconcile from the authoritative column
+   after the old writer stops. A one-time copy alone misses later writes.
+4. **Switch.** Retire the original backend as a rollback target before switching
+   reads. Verify matching values, uniqueness and required fields. Move any
+   constraints that depend on the old column and test a backend that uses
+   only `display_name`. Confirm which earlier versions remain safe to deploy.
+5. **Contract.** Drop `name` in a later migration once no supported version
+   depends on it. Explain why an artifact that still writes both columns is
+   now incompatible. Compare a compatible rollback with a tested forward fix.
+
+Read [Parallel Change](https://martinfowler.com/bliki/ParallelChange.html)
+and [Flyway versioned migrations](https://documentation.red-gate.com/flyway/flyway-concepts/migrations/versioned-migrations).
+
 ## Scalability · Ktor and PostgreSQL
 
 **MVP decision.** Run one Ktor instance and publish committed events through

@@ -428,6 +428,22 @@ Move a ticket to Done only after the applicable checks below pass.
   pending claim order and the draw lock survive a restart and that retrying
   an accepted draw with the same idempotency key cannot create another draw.
 
+#### Rollback and roll forward
+
+- Retain versioned release artifacts for rollback. Before redeploying an earlier
+  artifact, verify compatibility with the current schema, persisted data and
+  connected clients. Production rollback requires explicit manual approval
+  from the maintainer. If compatibility cannot be established, roll forward
+  with a tested fix.
+- Use Expand and Contract for potentially breaking schema changes. Add the new
+  structure alongside the old one, migrate data and consumers, and verify
+  that supported rollback versions can still read and write consistent data.
+  Remove the old structure in a later migration only after all active consumers
+  and supported rollback targets have stopped relying on it.
+- Preserve applied Flyway versioned migrations in shared environments. Use new
+  migrations for corrections. An application rollback MUST NOT automatically
+  reverse database migrations.
+
 ### IX. Learning through implementation
 
 Codex MUST update the [learning plan](../../docs/learning/README.md) in English
@@ -472,4 +488,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.23.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.24.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
