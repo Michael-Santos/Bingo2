@@ -601,6 +601,24 @@ position for claim order within each game.
 
 ## Transaction isolation · Two PostgreSQL connections
 
+### Exercise: a player joins as the host starts a game
+
+1. **Setup.** Use PostgreSQL in Testcontainers and a room already eligible
+   to start. Run admission and game start on separate READ COMMITTED connections.
+   Use synchronization barriers to control lock acquisition without fixed sleeps.
+2. **Admission first.** Hold the room row lock in the join transaction. Start
+   the game on the second connection and verify it waits. Commit the join.
+   After acquiring the lock, game start reads the roster and deals the card.
+3. **Game start first.** Reset the fixture and reverse the order. After game
+   start commits, admission reads the active game and creates the late player's
+   card together with the membership and session.
+4. **Checks.** In both runs, verify exactly one membership and one card for
+   the joining player in this game. Retry the join with the same idempotency
+   key and verify unchanged counts. Check that another room can proceed.
+5. **Review.** Explain how reading the roster before locking could leave a
+   player without a card. A uniqueness constraint prevents a second card but
+   cannot create a missing one.
+
 ### Exercise: two host tabs request a draw
 
 1. **Concept.** In a disposable database, open connections A and B to the

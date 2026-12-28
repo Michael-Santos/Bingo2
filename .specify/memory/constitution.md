@@ -144,7 +144,16 @@ together. If card creation fails, no partial membership or join event may remain
 
 - Room creation and player admission MUST use uniqueness constraints and
   idempotency keys. Configuration edits MUST use optimistic version checks
-  to reject stale writes. Game start MUST lock the room before checking eligibility.
+  to reject stale writes.
+- Player admission and game start MUST acquire the same exclusive room row
+  lock with `SELECT ... FOR UPDATE` under READ COMMITTED. After acquiring it,
+  check eligibility and read the current roster or active game in subsequent
+  queries. Hold the lock until the transaction ends.
+- If admission commits first, game start MUST deal the new player a card.
+  If game start commits first, admission MUST allow late entry and deal the
+  card in the join transaction. Enforce uniqueness per game and player in
+  PostgreSQL. Test both orders with Testcontainers and verify exactly one
+  card per player in the game.
 - Marking and unmarking MUST be idempotent. Check the card freeze and change
   the mark atomically with respect to claim submission.
 - The backend MUST enforce a configurable minimum interval of **2 seconds**
@@ -539,4 +548,4 @@ with the adopted rules. Use major versions for incompatible changes, minor versi
 for new or expanded principles and patches for clarifications. Ratification requires
 explicit maintainer approval after review of the remaining principles.
 
-**Version**: 0.28.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
+**Version**: 0.29.0 | **Ratified**: Pending | **Last Amended**: 2026-12-28
