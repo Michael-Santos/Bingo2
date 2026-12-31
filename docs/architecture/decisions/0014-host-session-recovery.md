@@ -3,6 +3,7 @@
 - **Status** Accepted
 - **Recorded** 2026-12-31
 - **Issue** [#14](https://github.com/Michael-Santos/Bingo2/issues/14)
+- **Pull request** [#29](https://github.com/Michael-Santos/Bingo2/pull/29)
 - **Origin** Retrospective record of the maintainer decision in [#10](https://github.com/Michael-Santos/Bingo2/issues/10), documented in [PR #13](https://github.com/Michael-Santos/Bingo2/pull/13).
 
 ## Context
