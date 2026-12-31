@@ -1,0 +1,88 @@
+name: Verify
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: ./gradlew --no-daemon check installDist koverXmlReport koverHtmlReport
+        working-directory: backend
+      - run: python3 tools/coverage.py backend >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          if-no-files-found: error
+          retention-days: 7
+          name: kover
+          path: backend/build/reports/kover/
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.8.1'
+          package-manager-cache: false
+      - run: npm install --global npm@11.19.0
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run coverage
+      - run: python3 tools/coverage.py frontend >> "$GITHUB_STEP_SUMMARY"
+        working-directory: .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          if-no-files-found: error
+          retention-days: 7
+          name: vitest
+          path: frontend/coverage/
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run e2e
+
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.8.1'
+          package-manager-cache: false
+      - run: npm install --global npm@11.19.0
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+
+  postgres:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the isolated database
+        run: |
+          export POSTGRES_PASSWORD="$(openssl rand -hex 32)"
+          trap 'docker compose down --volumes' EXIT
+          docker compose up -d --wait postgres
+          test "$(docker compose port postgres 5432)" = "127.0.0.1:55432"
+          docker compose exec -T postgres psql -U bingo2_local -d bingo2_local -Atc "SHOW server_version_num" | grep -Ex '17[0-9]{4}'

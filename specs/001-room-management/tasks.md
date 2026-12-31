@@ -36,11 +36,11 @@ Verify the stack and review the shared trust boundary before implementation.
 
 Requires the approved design and task breakdown.
 
-- [ ] T001 [P] Review the session trust boundary, storage, recovery expiry and alternatives with the maintainer. Record the ticket-linked decision in docs/architecture/decisions/0014-host-session-recovery.md and index it in docs/architecture/decisions/README.md before security work.
-- [ ] T002 [P] Pin compatible JDK 21, Kotlin, Ktor and test tools in backend/gradle/libs.versions.toml and backend/build.gradle.kts. Commit the wrapper, verify backend/gradlew.bat test and review dependencies against research.md.
-- [ ] T003 [P] Bootstrap strict standalone Angular, Material, Vitest and Playwright in frontend/package.json and frontend/angular.json. Pin Node and npm, commit frontend/package-lock.json and proxy REST and WebSocket through frontend/proxy.conf.json.
-- [ ] T004 [P] Define isolated PostgreSQL matching the deployment major in compose.yaml and example settings without credentials in .env.example. Document local setup and test-only secret generation in docs/development/local-setup.md.
-- [ ] T005 Run independent builds, formatting, static checks, schema and example validation for both contracts in .github/workflows/verify.yml. Publish Kover and Vitest coverage with separate branch reports. Verify a deliberate invalid fixture fails.
+- [X] T001 [P] Review the session trust boundary, storage, recovery expiry and alternatives with the maintainer. Record the ticket-linked decision in docs/architecture/decisions/0014-host-session-recovery.md and index it in docs/architecture/decisions/README.md before security work.
+- [X] T002 [P] Pin compatible JDK 21, Kotlin, Ktor and test tools in backend/gradle/libs.versions.toml and backend/build.gradle.kts. Commit the wrapper, verify backend/gradlew.bat test and review dependencies against research.md.
+- [X] T003 [P] Bootstrap strict standalone Angular, Material, Vitest and Playwright in frontend/package.json and frontend/angular.json. Pin Node and npm, commit frontend/package-lock.json and proxy REST and WebSocket through frontend/proxy.conf.json.
+- [X] T004 [P] Define isolated PostgreSQL matching the deployment major in compose.yaml and example settings without credentials in .env.example. Document local setup and test-only secret generation in docs/development/local-setup.md.
+- [X] T005 Run independent builds, formatting, static checks, schema and example validation for both contracts in .github/workflows/verify.yml. Publish Kover and Vitest coverage with separate branch reports. Verify a deliberate invalid fixture fails.
 
 ## Phase 2 — Blocking foundations
 

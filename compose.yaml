@@ -1,0 +1,19 @@
+name: bingo2-local
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: bingo2_local
+      POSTGRES_USER: bingo2_local
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate a local password first}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - local-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "bingo2_local", "-d", "bingo2_local"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  local-data:

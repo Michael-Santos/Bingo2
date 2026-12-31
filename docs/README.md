@@ -8,6 +8,7 @@ for shared vocabulary and the [learning plan](learning/README.md) for progress.
 
 | Question | Guide | Principles |
 | --- | --- | --- |
+| How do I run the builds and database? | [Local setup](development/local-setup.md) | V, VII |
 | Which changes must commit together? | [Persistence and concurrency](architecture/concurrency.md) | VI |
 | Who receives each update and how do clients recover? | [Real-time communication and contracts](architecture/real-time-communication.md) | III, IV, VII |
 | How do we name, document and maintain code? | [Coding standards](development/coding-standards.md) | VII |
