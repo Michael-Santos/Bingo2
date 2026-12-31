@@ -44,9 +44,12 @@ code, refresh the page and verify the same room and host controls return.
    No player name or game rules are required. The host has no card.
 2. **Given** an open room named Friday Bingo, **When** another host creates
    a room with the same name, **Then** both see that name and distinct codes.
-3. **Given** the host received no confirmation after creation, **When** the
-   same creation attempt is retried, **Then** exactly one room and one host
-   exist for that attempt and the host can recover its code.
+3. **Given** the host lost the creation response and has no host access,
+   **When** they retry the same attempt in the original browser before
+   five minutes have elapsed since creation, **Then** they recover the
+   same open room and valid host session. At five minutes and later,
+   recovery ends. Repeating the attempt during the 24-hour duplicate
+   protection window still creates no additional room or host.
 4. **Given** creation fails before a room can be established, **When** the
    visitor sees the failure, **Then** they can retry and no unusable code or
    partial room is presented.
@@ -153,7 +156,11 @@ Return just before and exactly at the inactivity deadline.
 - **FR-004** Grant exactly one host session per successful creation attempt.
   The host does not compete. Knowing the code alone MUST NOT grant host rights.
 - **FR-005** Repeated submissions of one creation attempt MUST resolve to
-  one room. Failed creation MUST allow retry without leaving a partial room.
+  one room during the fixed 24-hour protection window. Allow the original
+  browser to recover lost host access for the first five minutes after
+  successful creation while the room and session remain valid. Retries
+  extend neither window. Failed creation MUST allow retry without leaving
+  a partial room.
 - **FR-006** Only the current host of the selected room may confirm closure.
   Require an explicit warning and confirmation. Cancellation has no effect.
 - **FR-007** Manual closure and expiry MUST invalidate all room sessions,

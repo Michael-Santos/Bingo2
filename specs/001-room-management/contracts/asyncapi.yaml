@@ -1,0 +1,89 @@
+asyncapi: 3.0.0
+info:
+  title: Bingo2 room management events
+  version: 0.1.0
+  description: Backend sender. Require trusted Origin and the roomSession cookie for this room at upgrade.
+defaultContentType: application/json
+servers:
+  sameOrigin:
+    host: bingo.example
+    protocol: wss
+    description: Illustrative host. Use the browser origin in each environment.
+channels:
+  roomEvents:
+    address: /api/v1/rooms/{roomId}/events
+    parameters:
+      roomId:
+        description: Immutable room UUID bound to the authenticated session.
+    messages:
+      heartbeat:
+        $ref: '#/components/messages/Heartbeat'
+      roomClosed:
+        $ref: '#/components/messages/RoomClosed'
+operations:
+  sendRoomUpdates:
+    action: send
+    channel:
+      $ref: '#/channels/roomEvents'
+    messages:
+      - $ref: '#/channels/roomEvents/messages/heartbeat'
+      - $ref: '#/channels/roomEvents/messages/roomClosed'
+components:
+  messages:
+    Heartbeat:
+      name: HEARTBEAT
+      summary: Current committed positions visible to this participant. No sequence increment.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [version, type, sequences]
+        properties:
+          version: {type: integer, const: 1}
+          type: {type: string, const: HEARTBEAT}
+          sequences:
+            type: object
+            additionalProperties: false
+            required: [ROOM]
+            properties:
+              ROOM: {type: integer, minimum: 0}
+              HOST: {type: integer, minimum: 0}
+              PLAYER: {type: integer, minimum: 0}
+            oneOf:
+              - required: [HOST]
+              - required: [PLAYER]
+      examples:
+        - name: Host
+          payload: {version: 1, type: HEARTBEAT, sequences: {ROOM: 0, HOST: 0}}
+        - name: Player
+          payload: {version: 1, type: HEARTBEAT, sequences: {ROOM: 5, PLAYER: 2}}
+    RoomClosed:
+      name: ROOM_CLOSED
+      summary: Last room event for every authorized participant connected at closure.
+      payload:
+        type: object
+        additionalProperties: false
+        required: [version, type, eventId, stream, sequence, occurredAt, payload]
+        properties:
+          version: {type: integer, const: 1}
+          type: {type: string, const: ROOM_CLOSED}
+          eventId: {type: string, format: uuid}
+          stream: {type: string, const: ROOM}
+          sequence: {type: integer, minimum: 1}
+          occurredAt: {type: string, format: date-time, pattern: 'Z$'}
+          payload:
+            type: object
+            additionalProperties: false
+            required: [reason, outcome]
+            properties:
+              reason: {type: string, enum: [HOST_CLOSED, EXPIRED]}
+              outcome: {type: string, enum: [NO_ACTIVE_GAME, ENDED_WITHOUT_WINNER, WINNER_PRESERVED]}
+      examples:
+        - name: InterruptedGame
+          payload:
+            version: 1
+            type: ROOM_CLOSED
+            eventId: f887c385-ca00-45b7-924b-b968a46b851c
+            stream: ROOM
+            sequence: 6
+            occurredAt: '2026-12-29T15:00:00Z'
+            payload: {reason: HOST_CLOSED, outcome: ENDED_WITHOUT_WINNER}

@@ -2,6 +2,42 @@
 
 [Learning plan](README.md) · [Persistence and concurrency](../architecture/concurrency.md)
 
+## Room code collisions
+
+Follow [design ticket #10](https://github.com/Michael-Santos/Bingo2/issues/10)
+through two hosts creating rooms at the same time.
+
+1. **SecureRandom.** Compare an unpredictable draw with a general-purpose
+   random draw. Either generator can produce the same code twice. The
+   invitation code never grants host privileges.
+2. **Birthday paradox.** For a batch of fresh draws, every pair can match.
+   For the next draw, only the number of reserved codes matters. With 100
+   reserved codes, the chance of a collision on that draw is 100 divided
+   by 456,976,000 under uniform sampling.
+3. **Time of check to time of use (TOCTOU).** Let both hosts check that
+   ABCD-123 is free before either inserts. Explain how a unique constraint
+   protects the database even when both checks succeed.
+4. **Bounded retries.** Contrast four collisions followed by success with
+   five collisions and rollback. Discuss why a code conflict calls for a
+   fresh candidate while a lost HTTP response calls for the same request
+   key. Review both counters and test evidence before closing this topic.
+
+## Atomic reservation and retries
+
+Compare a notification service that derives a UUIDv5 from a source and
+business key with room creation, where two identical names can represent
+different intentions. Explain when to reuse a UUIDv4 after a timeout.
+
+Trace two concurrent requests through reservation, commit and rollback.
+Compare the scope of JVM synchronization, a coroutine Mutex and a shared
+ConcurrentHashMap with a PostgreSQL unique constraint across connections.
+Explain why rolling back a database transaction cannot recall an email
+already sent by an external provider.
+
+Use the room tests to distinguish the fixed receipt deadline, sliding
+session expiry and credential recovery. Check what happens when cleanup
+has yet to remove an expired receipt.
+
 ## Database design · Choosing keys by entity
 
 **Project decision.** Choose primary keys per entity. Document the rationale

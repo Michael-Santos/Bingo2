@@ -1,0 +1,259 @@
+openapi: 3.1.0
+info:
+  title: Bingo2 room management
+  version: 0.1.0
+  description: Same-origin HTTPS. All responses use Cache-Control no-store. See README.md for retry and closure rules.
+servers:
+  - url: /api/v1
+paths:
+  /browser-contexts/current:
+    get:
+      operationId: getBrowserContext
+      summary: Initialize or reuse the browser context before submitting a form
+      security: []
+      responses:
+        '200':
+          description: A context identifier for detecting context changes. Does not grant host rights.
+          headers:
+            Set-Cookie:
+              description: Separate browserContext (HttpOnly) and XSRF-TOKEN (readable) cookies, Secure and SameSite=Lax.
+              schema: {type: string}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/BrowserContextResponse'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        default: {$ref: '#/components/responses/Failure'}
+  /rooms:
+    post:
+      operationId: createRoom
+      summary: Create a room or recover the original result of the same attempt
+      description: >-
+        Before five minutes elapse from successful creation, reissue the
+        original host cookie only for the same verified browser context,
+        request key and normalized input while the room and session remain
+        valid. Retries never extend the recovery or idempotency window.
+      security:
+        - browserContext: []
+          csrf: []
+      parameters:
+        - {$ref: '#/components/parameters/RequestKey'}
+        - name: X-Creation-Context
+          in: header
+          required: true
+          description: Original contextId from bootstrap. Reject a mismatch with 403 before allocation.
+          schema: {type: string, format: uuid}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/CreateRoomRequest'}
+            examples:
+              unnamed: {value: {}}
+              named: {value: {name: Friday Bingo}}
+      responses:
+        '201': {$ref: '#/components/responses/Creation'}
+        '200': {$ref: '#/components/responses/Creation'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401':
+          description: >-
+            Missing or invalid browser credential, or matching open-room
+            retry at or beyond five minutes while the receipt is valid.
+            Do not issue or clear the host cookie.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+              example: {type: 'urn:bingo2:unauthorized', status: 401, title: Host session recovery unavailable}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409':
+          description: Same attempt key with different normalized input.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+              example: {type: 'urn:bingo2:request-conflict', status: 409, title: Request key already used}
+        '410': {$ref: '#/components/responses/Gone'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '503':
+          description: >-
+            Temporary creation failure. Five consecutive room code collisions
+            roll back the entire attempt. Reuse the same key for a client retry.
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+              example: {type: 'urn:bingo2:unavailable', status: 503, title: Room creation temporarily unavailable}
+        default: {$ref: '#/components/responses/Failure'}
+  /rooms/{roomId}:
+    parameters:
+      - {$ref: '#/components/parameters/RoomId'}
+    get:
+      operationId: getHostRoom
+      summary: Restore the open room and host stream positions without extending activity
+      security:
+        - roomSession: []
+      responses:
+        '200':
+          description: Authorized host snapshot
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/HostRoomResponse'}
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/Unknown'}
+        '410': {$ref: '#/components/responses/Gone'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        default: {$ref: '#/components/responses/Failure'}
+    delete:
+      operationId: closeRoom
+      summary: Permanently close the room after explicit host confirmation
+      security:
+        - roomSession: []
+          browserContext: []
+          csrf: []
+      parameters:
+        - {$ref: '#/components/parameters/RequestKey'}
+      responses:
+        '204':
+          description: Closed or exact replay by the original caller. No response body.
+        '400': {$ref: '#/components/responses/Invalid'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/Unknown'}
+        '410': {$ref: '#/components/responses/Gone'}
+        '429': {$ref: '#/components/responses/Throttled'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+        default: {$ref: '#/components/responses/Failure'}
+components:
+  securitySchemes:
+    browserContext: {type: apiKey, in: cookie, name: browserContext}
+    roomSession: {type: apiKey, in: cookie, name: roomSession}
+    csrf: {type: apiKey, in: header, name: X-XSRF-TOKEN}
+  parameters:
+    RoomId:
+      name: roomId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    RequestKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        Generate a UUIDv4 per intent. Reuse it on transport retries.
+        A successful command reserves the key within its scope and operation
+        for a fixed 24 hours by default. Retries never extend that window.
+      schema:
+        type: string
+        format: uuid
+        pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-4[0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
+  schemas:
+    BrowserContextResponse:
+      type: object
+      required: [contextId]
+      properties:
+        contextId: {type: string, format: uuid}
+    CreateRoomRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: [string, 'null']
+          description: >-
+            Trim surrounding Unicode White_Space before counting. Missing,
+            null and blank names become null. Reject more than 50 Unicode
+            code points after trimming with HTTP 400. Never truncate.
+    HostRoomResponse:
+      type: object
+      additionalProperties: false
+      required: [roomId, code, name, state, expiresAt, sequences]
+      properties:
+        roomId: {type: string, format: uuid}
+        code: {type: string, pattern: '^[A-Z]{4}-[0-9]{3}$'}
+        name: {type: [string, 'null'], minLength: 1, maxLength: 50}
+        state: {type: string, const: OPEN}
+        expiresAt: {type: string, format: date-time, pattern: 'Z$'}
+        sequences:
+          type: object
+          additionalProperties: false
+          required: [ROOM, HOST]
+          properties:
+            ROOM: {type: integer, minimum: 0}
+            HOST: {type: integer, minimum: 0}
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: {type: string, format: uri}
+        title: {type: string}
+        status: {type: integer, minimum: 400, maximum: 599}
+        detail: {type: string}
+        code: {type: string, pattern: '^[A-Z][A-Z0-9_]*$'}
+    ClosureProblem:
+      allOf:
+        - {$ref: '#/components/schemas/Problem'}
+        - type: object
+          required: [reason, outcome]
+          properties:
+            status: {const: 410}
+            reason: {enum: [HOST_CLOSED, EXPIRED]}
+            outcome: {enum: [NO_ACTIVE_GAME, ENDED_WITHOUT_WINNER, WINNER_PRESERVED]}
+  responses:
+    Creation:
+      description: Created (201) or recovered (200). Returns the current authorized snapshot.
+      headers:
+        Set-Cookie:
+          description: roomSession scoped to /api/v1/rooms/{roomId}, HttpOnly, Secure and SameSite=Lax.
+          schema: {type: string}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/HostRoomResponse'}
+          example:
+            roomId: 190fe023-e854-43dc-92e1-c98c2fd60b18
+            code: ABCD-123
+            name: Friday Bingo
+            state: OPEN
+            expiresAt: '2026-12-30T14:00:00Z'
+            sequences: {ROOM: 0, HOST: 0}
+    Invalid:
+      description: Malformed identifier, key or input.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unauthorized:
+      description: Missing or invalid credential, or retry proof expired.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Forbidden:
+      description: Invalid origin, CSRF proof or role.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unknown:
+      description: Room unknown or outside this session's scope.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Gone:
+      description: Terminal notice for a verified prior participant or creator only.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/ClosureProblem'}
+          example: {type: 'urn:bingo2:room-closed', status: 410, title: Room closed, reason: HOST_CLOSED, outcome: ENDED_WITHOUT_WINNER}
+    Throttled:
+      description: Too many requests.
+      headers:
+        Retry-After:
+          schema: {type: integer, minimum: 1}
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Unavailable:
+      description: Temporary failure. Preserve the original intent and retry key.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
+    Failure:
+      description: Other errors use a safe problem description matching the HTTP status.
+      content:
+        application/problem+json:
+          schema: {$ref: '#/components/schemas/Problem'}
