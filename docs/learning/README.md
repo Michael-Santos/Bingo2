@@ -26,12 +26,15 @@ walkthrough has no recorded completion yet. Coding exercises remain optional.
 
 ### [Angular and browser interactions](frontend.md)
 
+- [ ] [Counting Unicode code points](frontend.md#counting-unicode-code-points)
 - [ ] [Organize the player card feature](frontend.md#organize-the-player-card-feature)
 - [ ] [Frontend testing · Angular](frontend.md#frontend-testing--angular)
 - [ ] [End-to-end testing · Playwright and TypeScript](frontend.md#end-to-end-testing--playwright-and-typescript)
 
 ### [PostgreSQL and concurrency](database.md)
 
+- [ ] [Room code collisions](database.md#room-code-collisions)
+- [ ] [Atomic reservation and retries](database.md#atomic-reservation-and-retries)
 - [ ] [Database design · Choosing keys by entity](database.md#database-design--choosing-keys-by-entity)
 - [ ] [Transaction isolation · Two PostgreSQL connections](database.md#transaction-isolation--two-postgresql-connections)
 - [ ] [Time zones · PostgreSQL, Kotlin and Angular](database.md#time-zones--postgresql-kotlin-and-angular)

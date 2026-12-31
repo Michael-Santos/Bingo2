@@ -2,6 +2,20 @@
 
 [Learning plan](README.md) · [Angular by feature](../architecture/decisions/0011-angular-by-feature.md) · [Real-time communication](../architecture/real-time-communication.md)
 
+## Counting Unicode code points
+
+For [room creation](https://github.com/Michael-Santos/Bingo2/issues/10),
+compare 🐶 and 🇧🇷. Each usually appears as one grapheme cluster. The dog
+uses one code point and two UTF-16 code units. The flag uses two code
+points and four UTF-16 code units.
+
+Predict the result of pasting 50 dogs into the form. Native maxlength and
+String.length count UTF-16 code units, so using 50 there would stop at
+25 dogs. Compare code point iteration in TypeScript with codePointCount
+on Kotlin/JVM after the same whitespace trimming step. Verify that the
+counter, service and stored value agree at the boundary. Discuss when
+counting grapheme clusters would better match what a player sees.
+
 ## Organize the player card feature
 
 1. Follow a player marking an undrawn number from the Angular template to the
