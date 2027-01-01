@@ -11,7 +11,9 @@ No room routes, migrations or external accounts are needed for these checks.
 Set JAVA_HOME to a JDK 21 installation. The wrapper downloads Gradle and
 checks the distribution checksum. The version catalog declares requested
 versions. Gradle checks resolved project dependencies against the committed
-lockfiles. Use ./gradlew on Linux or macOS.
+lockfiles. Gradle also verifies dependency and plugin files against the
+SHA-256 checksums in `backend/gradle/verification-metadata.xml`.
+Use ./gradlew on Linux or macOS.
 
 ```powershell
 Set-Location backend
@@ -24,20 +26,32 @@ Open `backend/build/reports/kover/html/index.html` to inspect missed lines.
 
 ### Update backend dependencies
 
-For an intentional dependency change, edit the catalog or build script, then
-run these commands from `backend` in PowerShell. Keep routine builds and CI
-free of `--write-locks` so they check the committed versions.
+For an intentional dependency change, edit the catalog or build script.
+Generate candidate lockfiles and checksums from `backend` in PowerShell.
+Reserve both write flags for deliberate updates.
 
 ```powershell
-.\gradlew.bat dependencies check installDist koverXmlReport koverHtmlReport --write-locks
-git diff -- gradle.lockfile settings-gradle.lockfile
-.\gradlew.bat check installDist koverXmlReport koverHtmlReport
+.\gradlew.bat dependencies check installDist koverXmlReport koverHtmlReport --write-locks --write-verification-metadata sha256
+git diff -- gradle.lockfile settings-gradle.lockfile gradle/verification-metadata.xml
 ```
 
 Review direct and transitive changes by configuration in `gradle.lockfile`.
 Gradle also generates `settings-gradle.lockfile` for settings such as the
-version catalog import. Commit applicable lockfile changes alongside the
-dependency declaration. Investigate unexpected changes before committing.
+version catalog import.
+
+Treat generated hashes as candidates. Compare new entries with trusted
+publisher checksums or a separate download from the expected repository.
+For example, plugin marker POMs may differ between the Gradle Plugin Portal
+and Maven Central. A Gradle module's `.module` file can map a local JAR name
+to a different download URL. Investigate any mismatch before accepting a
+change. Never regenerate the checksums just to clear a verification failure.
+
+After review, run the normal build without write flags and commit the
+reviewed metadata and lockfiles with the dependency change.
+
+```powershell
+.\gradlew.bat --dependency-verification strict check installDist koverXmlReport koverHtmlReport
+```
 
 ## Frontend
 
