@@ -29,6 +29,10 @@ Open `backend/build/reports/kover/html/index.html` to inspect missed lines.
 For an intentional dependency change, edit the catalog or build script.
 Generate candidate lockfiles and checksums from `backend` in PowerShell.
 Reserve both write flags for deliberate updates.
+When a clean CI runner requests additional metadata, repeat the review in
+a disposable checkout with an empty Gradle user home. Add
+`--gradle-user-home <empty-directory>` to the generation and verification
+commands. A warm cache can skip downloads of POM or Gradle module files.
 
 ```powershell
 .\gradlew.bat dependencies check installDist koverXmlReport koverHtmlReport --write-locks --write-verification-metadata sha256
