@@ -1,0 +1,11 @@
+* text=auto
+*.jar binary
+gradlew text eol=lf
+*.bat text eol=crlf
+*.kt text eol=lf
+*.kts text eol=lf
+*.ts text eol=lf
+*.mjs text eol=lf
+*.json text eol=lf
+*.scss text eol=lf
+*.html text eol=lf

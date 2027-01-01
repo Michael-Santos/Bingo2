@@ -18,6 +18,7 @@ the constraints, alternatives and trade-offs behind the decision.
 | 0011 | [Organize Angular by feature](0011-angular-by-feature.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 | 0012 | [Adopt hybrid error handling](0012-hybrid-error-handling.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
 | 0013 | [Adopt GitHub Flow](0013-github-flow.md) | Accepted | [#3](https://github.com/Michael-Santos/Bingo2/issues/3) |
+| 0014 | [Recover a lost host cookie](0014-host-session-recovery.md) | Accepted | [#14](https://github.com/Michael-Santos/Bingo2/issues/14) |
 
 ## Adding a decision
 

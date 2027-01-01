@@ -1,0 +1,5 @@
+package-lock.json
+.angular/
+dist/
+coverage/
+node_modules/

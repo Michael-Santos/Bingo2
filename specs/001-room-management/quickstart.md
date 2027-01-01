@@ -5,7 +5,8 @@
 ## Design review today
 
 From the repository root in PowerShell, check that the design package is
-present. The application and build scripts have yet to be scaffolded.
+present. See [local setup](../../docs/development/local-setup.md) for the
+current build, database and contract checks.
 
 ```powershell
 $feature = 'specs/001-room-management'
@@ -19,11 +20,11 @@ Parser 3. Check examples against their schemas. A heartbeat containing
 both HOST and PLAYER positions must fail. Compare the HTTP 410 reason and
 outcome enums with ROOM_CLOSED.
 
-## Local run after scaffolding
+## Planned room scenarios after implementation
 
 The following commands define the proposed developer workflow. Use JDK 21,
 Node 26.8.1 with npm, Docker Compose, a running Docker engine and k6.
-Use isolated local test credentials and a local recovery key from the future
+Use isolated local test credentials and a local recovery key from the
 environment example. Never point these scenarios at a shared database.
 
 ```powershell

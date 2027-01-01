@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/.gradle
+**/build
+**/dist
+**/.angular
+**/coverage
+**/.env*
+**/*.log*
+**/Dockerfile*
+.dockerignore
+.codex-attachments
