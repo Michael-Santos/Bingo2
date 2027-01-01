@@ -9,8 +9,9 @@ No room routes, migrations or external accounts are needed for these checks.
 ## Backend
 
 Set JAVA_HOME to a JDK 21 installation. The wrapper downloads Gradle and
-checks the distribution checksum. The version catalog pins the Kotlin plugin,
-server and test libraries. Use ./gradlew on Linux or macOS.
+checks the distribution checksum. The version catalog declares requested
+versions. Gradle checks resolved project dependencies against the committed
+lockfiles. Use ./gradlew on Linux or macOS.
 
 ```powershell
 Set-Location backend
@@ -20,6 +21,23 @@ Set-Location backend
 
 Ktor listens on 127.0.0.1 port 8080. An unregistered path returns 404.
 Open `backend/build/reports/kover/html/index.html` to inspect missed lines.
+
+### Update backend dependencies
+
+For an intentional dependency change, edit the catalog or build script, then
+run these commands from `backend` in PowerShell. Keep routine builds and CI
+free of `--write-locks` so they check the committed versions.
+
+```powershell
+.\gradlew.bat dependencies check installDist koverXmlReport koverHtmlReport --write-locks
+git diff -- gradle.lockfile settings-gradle.lockfile
+.\gradlew.bat check installDist koverXmlReport koverHtmlReport
+```
+
+Review direct and transitive changes by configuration in `gradle.lockfile`.
+Gradle also generates `settings-gradle.lockfile` for settings such as the
+version catalog import. Commit applicable lockfile changes alongside the
+dependency declaration. Investigate unexpected changes before committing.
 
 ## Frontend
 
